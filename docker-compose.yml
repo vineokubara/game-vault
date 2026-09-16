@@ -5,6 +5,7 @@ services:
       dockerfile: Dockerfile
     container_name: gamecatalog_app
     restart: unless-stopped
+    user: "1000:1000"
     working_dir: /var/www
     volumes:
       - .:/var/www
