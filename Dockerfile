@@ -11,6 +11,9 @@ RUN apt-get update && apt-get install -y \
 # PHP extensions
 RUN docker-php-ext-install pdo_mysql zip bcmath
 
+# Workdir exception
+RUN git config --global --add safe.directory /var/www
+
 # Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
