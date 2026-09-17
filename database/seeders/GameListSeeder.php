@@ -45,16 +45,12 @@ class GameListSeeder extends Seeder
                 ]);
             }
 
-            $gameId = DB::table('games')->insertGetId([
+            DB::table('games')->insert([
                 'name' => $gameName,
+                'developer_id' => $developerId,
                 'release_date' => $releaseDate,
                 'created_at' => now(),
                 'updated_at' => now(),
-            ]);
-
-            DB::table('developer_game')->insert([
-                'developer_id' => $developerId,
-                'game_id' => $gameId,
             ]);
         }
     }

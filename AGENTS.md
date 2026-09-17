@@ -40,6 +40,30 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 - You must only create documentation files if explicitly requested by the user.
 
+## Project Documentation Standards
+
+- Add or update a concise docblock, docstring, or equivalent API annotation for every method or function created or updated.
+- Document purpose, parameters, return values, side effects, and thrown exceptions when they are not clear from the signature and implementation.
+- Keep documentation accurate and focused on the public behavior; do not restate obvious code.
+
+## Comments
+
+- Do not add comments by default.
+- Add a short comment only when requested or when the logic is complex, non-obvious, or constrained by an important external requirement.
+- Prefer clear names and simple structure over explanatory comments.
+
+## Tests
+
+- Create or update unit tests for every method or function created or updated.
+- Create or update feature or integration tests for every route created or updated, covering authorization, validation, response behavior, and important failure paths where applicable.
+- Keep tests focused on observable behavior and follow the repository's existing Pest and Laravel testing conventions.
+
+## Local Tooling
+
+- PHP and Composer are not installed locally in this environment; they are provided by the Docker app container.
+- Run Laravel and Composer commands through the container, for example: `docker compose exec app php artisan ...` and `docker compose exec app composer ...`.
+- Do not assume `php` or `composer` are available directly on the host machine; use the proper `docker compose exec` invocation for all relevant commands.
+
 ## Replies
 
 - Be concise in your explanations - focus on what's important rather than explaining obvious details.
