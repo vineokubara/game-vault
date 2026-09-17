@@ -36,6 +36,12 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 - If the user doesn't see a frontend change reflected in the UI, it could mean they need to run `npm run build`, `npm run dev`, or `composer run dev`. Ask them.
 
+## Responsive Frontend
+
+- All newly created or substantially updated pages, components, and layouts must be responsive across mobile, tablet, and desktop viewport sizes.
+- Use responsive layout primitives and avoid fixed widths that cause horizontal overflow or clipped content.
+- Check interactive controls, typography, spacing, images, tables, and navigation at narrow and wide viewport sizes before finalizing frontend changes.
+
 ## Documentation Files
 
 - You must only create documentation files if explicitly requested by the user.
