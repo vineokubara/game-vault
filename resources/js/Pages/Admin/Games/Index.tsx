@@ -1,6 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
-import { GameCatalogLayout } from '@/Components/GameCatalogLayout';
+import { Navbar } from '@/Components/Navbar';
 
 type Game = {
     id: number;
@@ -35,7 +35,7 @@ export default function AdminGamesIndex({ games, meta, filters }: Props) {
     return (
         <>
             <Head title="Admin - Games" />
-            <GameCatalogLayout>
+            <Navbar>
                 <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
                     <div className="mb-6 flex items-end justify-between gap-4">
                         <div>
@@ -143,7 +143,7 @@ export default function AdminGamesIndex({ games, meta, filters }: Props) {
                         </div>
                     )}
                 </main>
-            </GameCatalogLayout>
+            </Navbar>
         </>
     );
 }

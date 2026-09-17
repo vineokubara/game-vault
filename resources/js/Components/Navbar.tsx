@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { PropsWithChildren, ReactNode } from 'react';
 
 type Props = PropsWithChildren<{ header?: ReactNode }>;
@@ -7,8 +7,10 @@ type AuthProps = {
     auth: { user: { name: string; email: string; is_admin?: boolean } | null };
 };
 
-export function GameCatalogLayout({ children, header }: Props) {
+export function Navbar({ children, header }: Props) {
     const { auth } = usePage().props as AuthProps;
+    const [firstName] = auth.user?.name.trim().split(/\s+/) ?? ['U'];
+    const avatarInitial = firstName.charAt(0).toUpperCase() || 'U';
 
     return (
         <div className="min-h-screen bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
@@ -57,22 +59,29 @@ export function GameCatalogLayout({ children, header }: Props) {
                     </nav>
                     <div className="flex items-center gap-2">
                         {auth.user ? (
-                            <>
-                                <Link
-                                    href="/profile"
-                                    className="hidden rounded-md px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 sm:block dark:text-neutral-400 dark:hover:bg-neutral-800"
-                                >
-                                    {auth.user.name}
-                                </Link>
-                                <Link
-                                    href="/logout"
-                                    method="post"
-                                    as="button"
-                                    className="rounded-md border border-neutral-200 px-3 py-1.5 text-sm font-medium dark:border-neutral-700"
-                                >
-                                    Log out
-                                </Link>
-                            </>
+                            <div className="relative">
+                                <details className="group">
+                                    <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full bg-indigo-600 text-sm font-semibold text-white marker:hidden focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-950">
+                                        {avatarInitial}
+                                    </summary>
+                                    <div className="absolute right-0 top-full mt-2 w-44 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
+                                        <Link
+                                            href="/profile"
+                                            className="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                                        >
+                                            Profile
+                                        </Link>
+                                        <Link
+                                            href="/logout"
+                                            method="post"
+                                            as="button"
+                                            className="block w-full px-4 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                                        >
+                                            Log out
+                                        </Link>
+                                    </div>
+                                </details>
+                            </div>
                         ) : (
                             <>
                                 <Link
@@ -102,28 +111,4 @@ export function GameCatalogLayout({ children, header }: Props) {
             <main>{children}</main>
         </div>
     );
-}
-
-export function useLibraryActions(
-    gameId: number,
-    inLibrary: boolean,
-    finished: boolean,
-) {
-    function toggleLibrary() {
-        if (inLibrary) {
-            router.delete(`/my-games/${gameId}`, { preserveScroll: true });
-        } else {
-            router.post(`/my-games/${gameId}`, {}, { preserveScroll: true });
-        }
-    }
-
-    function toggleFinished() {
-        router.patch(
-            `/my-games/${gameId}`,
-            { finished: !finished },
-            { preserveScroll: true },
-        );
-    }
-
-    return { toggleLibrary, toggleFinished };
 }

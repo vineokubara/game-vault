@@ -1,9 +1,9 @@
-import { GameCatalogLayout } from '@/Components/GameCatalogLayout';
+import { Navbar } from '@/Components/Navbar';
 import { PropsWithChildren } from 'react';
 
 export default function Guest({ children }: PropsWithChildren) {
     return (
-        <GameCatalogLayout>
+        <Navbar>
             <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10 sm:px-6">
                 <div className="w-full max-w-sm">
                     <div className="mb-8 text-center">
@@ -20,6 +20,6 @@ export default function Guest({ children }: PropsWithChildren) {
                     </div>
                 </div>
             </div>
-        </GameCatalogLayout>
+        </Navbar>
     );
 }

@@ -1,8 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
-import {
-    GameCatalogLayout,
-    useLibraryActions,
-} from '@/Components/GameCatalogLayout';
+import { Navbar } from '@/Components/Navbar';
+import { useLibraryActions } from '@/Components/useLibraryActions';
 
 type Game = {
     id: number;
@@ -70,7 +68,7 @@ export default function MyGames({ games }: { games: Game[] }) {
     return (
         <>
             <Head title="My Games" />
-            <GameCatalogLayout>
+            <Navbar>
                 <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
                     <div className="mb-6">
                         <h1 className="text-3xl font-bold tracking-tight">
@@ -92,7 +90,7 @@ export default function MyGames({ games }: { games: Game[] }) {
                         </div>
                     )}
                 </main>
-            </GameCatalogLayout>
+            </Navbar>
         </>
     );
 }

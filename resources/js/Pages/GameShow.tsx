@@ -1,8 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    GameCatalogLayout,
-    useLibraryActions,
-} from '@/Components/GameCatalogLayout';
+import { Navbar } from '@/Components/Navbar';
+import { useLibraryActions } from '@/Components/useLibraryActions';
 
 type Props = {
     game: {
@@ -31,7 +29,7 @@ export default function GameShow({ game, inLibrary, finished }: Props) {
     return (
         <>
             <Head title={game.name} />
-            <GameCatalogLayout>
+            <Navbar>
                 <main className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6">
                     <Link
                         href="/catalog"
@@ -144,7 +142,7 @@ export default function GameShow({ game, inLibrary, finished }: Props) {
                         </section>
                     )}
                 </main>
-            </GameCatalogLayout>
+            </Navbar>
         </>
     );
 }

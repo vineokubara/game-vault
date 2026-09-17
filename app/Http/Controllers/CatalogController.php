@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CatalogSearchRequest;
 use App\Models\Game;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -12,9 +12,9 @@ class CatalogController extends Controller
     /**
      * Display the searchable, paginated catalog.
      */
-    public function index(Request $request): Response
+    public function index(CatalogSearchRequest $request): Response
     {
-        $search = trim($request->string('search')->value());
+        $search = (string) ($request->validated('search') ?? '');
         $libraryGames = $request->user()?->games()->get()->keyBy('id') ?? collect();
         $paginator = Game::query()
             ->with('developer')

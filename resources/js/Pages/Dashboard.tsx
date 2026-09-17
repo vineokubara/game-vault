@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { GameCatalogLayout } from '@/Components/GameCatalogLayout';
+import { Navbar } from '@/Components/Navbar';
 
 type Props = {
     stats: {
@@ -20,7 +20,7 @@ export default function Dashboard({ stats, category_breakdown }: Props) {
     return (
         <>
             <Head title="Dashboard" />
-            <GameCatalogLayout>
+            <Navbar>
                 <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
                     <div className="mb-8">
                         <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
@@ -100,7 +100,7 @@ export default function Dashboard({ stats, category_breakdown }: Props) {
                         </div>
                     )}
                 </main>
-            </GameCatalogLayout>
+            </Navbar>
         </>
     );
 }

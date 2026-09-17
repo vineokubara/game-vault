@@ -1,6 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEvent } from 'react';
-import { GameCatalogLayout } from '@/Components/GameCatalogLayout';
+import { Navbar } from '@/Components/Navbar';
 
 type Game = {
     id: number;
@@ -29,7 +29,7 @@ export default function AdminGameEdit({ game, allCategories }: Props) {
     return (
         <>
             <Head title={game ? `Edit - ${game.name}` : 'Add game'} />
-            <GameCatalogLayout>
+            <Navbar>
                 <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
                     <Link
                         href="/admin/games"
@@ -136,7 +136,7 @@ export default function AdminGameEdit({ game, allCategories }: Props) {
                         </button>
                     </form>
                 </main>
-            </GameCatalogLayout>
+            </Navbar>
         </>
     );
 }

@@ -1,9 +1,8 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
-import {
-    GameCatalogLayout,
-    useLibraryActions,
-} from '@/Components/GameCatalogLayout';
+
+import { GameCard, type GameCardData } from '@/Components/GameCard';
+import { Navbar } from '@/Components/Navbar';
 
 type Game = {
     id: number;
@@ -25,68 +24,6 @@ type Props = {
     };
     filters: { search: string };
 };
-
-function Card({ game }: { game: Game }) {
-    const { toggleLibrary, toggleFinished } = useLibraryActions(
-        game.id,
-        game.in_library,
-        game.finished,
-    );
-    return (
-        <article className="group flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
-            <Link href={`/games/${game.id}`} className="block">
-                <div className="aspect-[3/4] overflow-hidden bg-neutral-100 dark:bg-neutral-800">
-                    {game.thumbnail ? (
-                        <img
-                            src={game.thumbnail}
-                            alt={`${game.name} cover`}
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                    ) : (
-                        <div className="flex h-full w-full items-end bg-gradient-to-br from-indigo-900 via-slate-800 to-neutral-950 p-4">
-                            <span className="text-lg font-semibold text-white">
-                                {game.name}
-                            </span>
-                        </div>
-                    )}
-                </div>
-            </Link>
-            <div className="flex flex-1 flex-col gap-2 p-3">
-                <h2 className="line-clamp-2 text-sm font-semibold">
-                    <Link
-                        href={`/games/${game.id}`}
-                        className="hover:text-indigo-600 dark:hover:text-indigo-400"
-                    >
-                        {game.name}
-                    </Link>
-                </h2>
-                {game.developer && (
-                    <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">
-                        {game.developer.name}
-                    </p>
-                )}
-                <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
-                    <button
-                        type="button"
-                        onClick={toggleLibrary}
-                        className="rounded-md bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-300"
-                    >
-                        {game.in_library ? 'Remove' : 'Add to library'}
-                    </button>
-                    {game.in_library && (
-                        <button
-                            type="button"
-                            onClick={toggleFinished}
-                            className="rounded-md px-2 py-1.5 text-xs text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                        >
-                            {game.finished ? 'Finished' : 'Mark finished'}
-                        </button>
-                    )}
-                </div>
-            </div>
-        </article>
-    );
-}
 
 export default function Catalog({ games, meta, filters }: Props) {
     const { auth } = usePage().props as { auth: { user: unknown | null } };
@@ -119,7 +56,7 @@ export default function Catalog({ games, meta, filters }: Props) {
     return (
         <>
             <Head title="Game Catalog" />
-            <GameCatalogLayout>
+            <Navbar>
                 <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
                     <div className="mb-6">
                         <h1 className="text-3xl font-bold tracking-tight">
@@ -143,13 +80,16 @@ export default function Catalog({ games, meta, filters }: Props) {
                         <>
                             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                                 {games.map((game) => (
-                                    <Card
+                                    <GameCard
                                         key={game.id}
-                                        game={{
-                                            ...game,
-                                            in_library:
-                                                !!auth.user && game.in_library,
-                                        }}
+                                        game={
+                                            {
+                                                ...game,
+                                                in_library:
+                                                    !!auth.user &&
+                                                    game.in_library,
+                                            } as GameCardData
+                                        }
                                     />
                                 ))}
                             </div>
@@ -209,7 +149,7 @@ export default function Catalog({ games, meta, filters }: Props) {
                         </div>
                     )}
                 </main>
-            </GameCatalogLayout>
+            </Navbar>
         </>
     );
 }

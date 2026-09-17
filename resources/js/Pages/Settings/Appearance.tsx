@@ -1,11 +1,11 @@
 import { Head } from '@inertiajs/react';
-import { GameCatalogLayout } from '@/Components/GameCatalogLayout';
+import { Navbar } from '@/Components/Navbar';
 
 export default function Appearance() {
     return (
         <>
             <Head title="Appearance settings" />
-            <GameCatalogLayout>
+            <Navbar>
                 <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
                     <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
                         Settings
@@ -32,7 +32,7 @@ export default function Appearance() {
                         </div>
                     </div>
                 </main>
-            </GameCatalogLayout>
+            </Navbar>
         </>
     );
 }
