@@ -69,6 +69,8 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - PHP and Composer are not installed locally in this environment; they are provided by the Docker app container.
 - Run Laravel and Composer commands through the container, for example: `docker compose exec app php artisan ...` and `docker compose exec app composer ...`.
 - Do not assume `php` or `composer` are available directly on the host machine; use the proper `docker compose exec` invocation for all relevant commands.
+- Node.js and npm are provided by the Docker app container. Run Node.js, npm, npx, Vite, and related frontend commands through the container, for example: `docker compose exec app npm run build` or `docker compose exec app npm run dev -- --host 0.0.0.0`.
+- Do not run `node`, `npm`, `npx`, or other JavaScript tooling directly on the host machine; use the proper `docker compose exec app` invocation instead.
 
 ## Replies
 
