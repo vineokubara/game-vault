@@ -1,6 +1,9 @@
-import { GameCatalogChrome } from '@/Components/GameCatalogChrome';
+import { GameCatalogLayout } from '@/Components/GameCatalogLayout';
 import type { PropsWithChildren, ReactNode } from 'react';
 
-export default function Authenticated({ header, children }: PropsWithChildren<{ header?: ReactNode }>) {
-    return <GameCatalogChrome header={header}>{children}</GameCatalogChrome>;
+export default function Authenticated({
+    header,
+    children,
+}: PropsWithChildren<{ header?: ReactNode }>) {
+    return <GameCatalogLayout header={header}>{children}</GameCatalogLayout>;
 }
