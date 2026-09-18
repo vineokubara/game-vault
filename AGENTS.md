@@ -35,6 +35,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 ## Frontend Bundling
 
 - If the user doesn't see a frontend change reflected in the UI, it could mean they need to run `npm run build`, `npm run dev`, or `composer run dev`. Ask them.
+- Do not run `npm run build` after every frontend change. When the Vite dev server is running, rely on HMR for routine UI edits; run the production build for deployment, explicit validation requests, or when a production-only bundling/type issue needs verification.
 
 ## Responsive Frontend
 
@@ -71,6 +72,9 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Do not assume `php` or `composer` are available directly on the host machine; use the proper `docker compose exec` invocation for all relevant commands.
 - Node.js and npm are provided by the Docker app container. Run Node.js, npm, npx, Vite, and related frontend commands through the container, for example: `docker compose exec app npm run build` or `docker compose exec app npm run dev -- --host 0.0.0.0`.
 - Do not run `node`, `npm`, `npx`, or other JavaScript tooling directly on the host machine; use the proper `docker compose exec app` invocation instead.
+- After creating or updating frontend files, format the touched files with Prettier through the app container, for example: `docker compose exec app npx prettier --write resources/js/Pages/Example.tsx`.
+- After creating or updating PHP files, format the changes with Pint through the app container: `docker compose exec app vendor/bin/pint --dirty --format agent`.
+- Run the applicable formatter before finalizing changes; if the app container is unavailable, report the blocker instead of running formatter tools on the host.
 
 ## Replies
 
