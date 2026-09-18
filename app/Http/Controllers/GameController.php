@@ -21,7 +21,7 @@ class GameController extends Controller
             'game' => [
                 'id' => $game->id,
                 'name' => $game->name,
-                'thumbnail' => $game->thumbnail,
+                'thumbnail' => $game->thumbnail_url,
                 'description' => $game->description,
                 'release_date' => $game->release_date?->format('Y-m-d'),
                 'developer' => $game->developer?->only(['id', 'name']),

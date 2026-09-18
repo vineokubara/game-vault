@@ -18,7 +18,7 @@ class LibraryController extends Controller
         $games = $request->user()->games()->with('developer')->orderBy('name')->get()->map(fn (Game $game): array => [
             'id' => $game->id,
             'name' => $game->name,
-            'thumbnail' => $game->thumbnail,
+            'thumbnail' => $game->thumbnail_url,
             'release_date' => $game->release_date?->format('Y-m-d'),
             'developer' => $game->developer?->only(['id', 'name']),
             'finished' => (bool) $game->pivot->finished,

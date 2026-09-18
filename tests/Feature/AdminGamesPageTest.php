@@ -3,6 +3,8 @@
 use App\Models\Category;
 use App\Models\Game;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('admin pages reject non-admin users', function () {
     $user = User::factory()->create();
@@ -12,6 +14,7 @@ test('admin pages reject non-admin users', function () {
 });
 
 test('admin can manage games and their catalog relationships', function () {
+    Storage::fake('s3');
     $admin = User::factory()->create(['is_admin' => true]);
     $category = Category::create(['name' => 'Action']);
 
@@ -30,6 +33,7 @@ test('admin can manage games and their catalog relationships', function () {
             'release_date' => '2011-04-18',
             'developer' => 'Valve',
             'categories' => [$category->name],
+            'thumbnail' => UploadedFile::fake()->create('portal2.jpg', 100, 'image/jpeg'),
         ])
         ->assertRedirect(route('admin.games.index'));
 

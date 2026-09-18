@@ -27,7 +27,7 @@ class CatalogController extends Controller
             'games' => collect($paginator->items())->map(fn (Game $game): array => [
                 'id' => $game->id,
                 'name' => $game->name,
-                'thumbnail' => $game->thumbnail,
+                'thumbnail' => $game->thumbnail_url,
                 'release_date' => $game->release_date?->format('Y-m-d'),
                 'developer' => $game->developer?->only(['id', 'name']),
                 'in_library' => $libraryGames->has($game->id),

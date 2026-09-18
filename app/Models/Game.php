@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Game extends Model
 {
@@ -23,6 +24,22 @@ class Game extends Model
     protected $casts = [
         'release_date' => 'date',
     ];
+
+    /**
+     * Get the browser URL for the stored thumbnail.
+     */
+    public function getThumbnailUrlAttribute(): ?string
+    {
+        if (!$this->thumbnail) {
+            return null;
+        }
+
+        if (str_starts_with($this->thumbnail, '/') || str_contains($this->thumbnail, '://')) {
+            return $this->thumbnail;
+        }
+
+        return Storage::disk('s3_public')->temporaryUrl($this->thumbnail, now()->addHour());
+    }
 
     /**
      * @return BelongsTo<Developer, $this>

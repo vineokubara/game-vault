@@ -46,12 +46,19 @@ test('admin can manage categories', function () {
 
 test('admin game updates can assign and remove existing categories', function () {
     $admin = User::factory()->create(['is_admin' => true]);
-    $game = Game::create(['name' => 'Portal 2']);
+    $game = Game::create([
+        'name' => 'Portal 2',
+        'description' => 'Puzzle adventure.',
+        'release_date' => '2011-04-18',
+    ]);
     $category = Category::create(['name' => 'Puzzle', 'color' => '#3b82f6']);
 
     $this->actingAs($admin)
         ->patch(route('admin.games.update', $game), [
             'name' => 'Portal 2',
+            'description' => 'Puzzle adventure.',
+            'release_date' => '2011-04-18',
+            'developer' => 'Valve',
             'category_ids' => [$category->id],
         ])
         ->assertRedirect();
@@ -61,6 +68,9 @@ test('admin game updates can assign and remove existing categories', function ()
     $this->actingAs($admin)
         ->patch(route('admin.games.update', $game), [
             'name' => 'Portal 2',
+            'description' => 'Puzzle adventure.',
+            'release_date' => '2011-04-18',
+            'developer' => 'Valve',
             'category_ids' => [],
         ])
         ->assertRedirect();
