@@ -11,6 +11,7 @@ export function Navbar({ children, header }: Props) {
     const { auth } = usePage().props as AuthProps;
     const [firstName] = auth.user?.name.trim().split(/\s+/) ?? ['U'];
     const avatarInitial = firstName.charAt(0).toUpperCase() || 'U';
+    const avatarSource = auth.user?.avatar_url ?? null;
 
     return (
         <div className="min-h-screen bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
@@ -81,7 +82,15 @@ export function Navbar({ children, header }: Props) {
                             <div className="relative">
                                 <details className="group">
                                     <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full bg-indigo-600 text-sm font-semibold text-white marker:hidden focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-950">
-                                        {avatarInitial}
+                                        {avatarSource ? (
+                                            <img
+                                                src={avatarSource}
+                                                alt="Avatar preview"
+                                                className="h-full w-full object-cover"
+                                            />
+                                        ) : (
+                                            avatarInitial
+                                        )}
                                     </summary>
                                     <div className="absolute right-0 top-full mt-2 w-44 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
                                         <Link

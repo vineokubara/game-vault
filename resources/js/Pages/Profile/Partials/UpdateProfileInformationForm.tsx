@@ -52,6 +52,7 @@ export default function UpdateProfileInformation({
                         className="mt-1 block w-full bg-neutral-950 text-neutral-100 placeholder:text-neutral-500"
                         value={data.username}
                         onChange={(e) => setData('username', e.target.value)}
+                        required
                         autoComplete="username"
                         placeholder="Your username"
                     />

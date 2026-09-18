@@ -38,7 +38,7 @@ class Game extends Model
             return $this->thumbnail;
         }
 
-        return Storage::disk('s3_public')->temporaryUrl($this->thumbnail, now()->addHour());
+        return Storage::disk('s3_public')->temporaryUrl($this->thumbnail, now()->addMinutes(5));
     }
 
     /**

@@ -18,7 +18,7 @@ class ProfileUpdateRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'username' => ['nullable', 'string', 'max:30', 'alpha_dash', Rule::unique(User::class)->ignore($this->user()->id)],
+            'username' => ['required', 'string', 'max:30', 'alpha_dash', Rule::unique(User::class)->ignore($this->user()->id)],
             'email' => [
                 'required',
                 'string',
