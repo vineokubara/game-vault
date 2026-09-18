@@ -26,8 +26,6 @@ class GameController extends Controller
                 'id' => $game->id,
                 'name' => $game->name,
                 'thumbnail' => $game->thumbnail,
-                'release_date' => $game->release_date?->format('Y-m-d'),
-                'developer' => $game->developer?->name,
                 'categories' => $game->categories->map->only(['name', 'color'])->values(),
             ])->values(),
             'meta' => ['current_page' => $paginator->currentPage(), 'last_page' => $paginator->lastPage(), 'total' => $paginator->total(), 'from' => $paginator->firstItem() ?? 0, 'to' => $paginator->lastItem() ?? 0],
@@ -39,7 +37,8 @@ class GameController extends Controller
     public function create(): Response
     {
         abort_unless(request()->user()->is_admin, 403);
-        return Inertia::render('Admin/Games/Edit', ['game' => null, 'allCategories' => Category::orderBy('name')->pluck('name'), 'allDevelopers' => Developer::orderBy('name')->pluck('name')]);
+
+        return Inertia::render('Admin/Games/Edit', ['game' => null, 'allCategories' => Category::orderBy('name')->get(['id', 'name', 'color']), 'allDevelopers' => Developer::orderBy('name')->pluck('name')]);
     }
 
     /** Store a new game. */
@@ -62,7 +61,7 @@ class GameController extends Controller
         abort_unless(request()->user()->is_admin, 403);
         $game->load(['developer', 'categories']);
 
-        return Inertia::render('Admin/Games/Edit', ['game' => ['id' => $game->id, 'name' => $game->name, 'description' => $game->description, 'release_date' => $game->release_date?->format('Y-m-d'), 'thumbnail' => $game->thumbnail, 'developer' => $game->developer?->name, 'categories' => $game->categories->pluck('name')->all()], 'allCategories' => Category::orderBy('name')->pluck('name'), 'allDevelopers' => Developer::orderBy('name')->pluck('name')]);
+        return Inertia::render('Admin/Games/Edit', ['game' => ['id' => $game->id, 'name' => $game->name, 'description' => $game->description, 'release_date' => $game->release_date?->format('Y-m-d'), 'thumbnail' => $game->thumbnail, 'developer' => $game->developer?->name, 'category_ids' => $game->categories->pluck('id')->all()], 'allCategories' => Category::orderBy('name')->get(['id', 'name', 'color']), 'allDevelopers' => Developer::orderBy('name')->pluck('name')]);
     }
 
     /** Update an existing game. */
@@ -81,7 +80,7 @@ class GameController extends Controller
         $game->update($data);
         $this->syncRelations($game, $data);
 
-        return back()->with('success', 'Changes saved.');
+        return redirect()->route('admin.games.index')->with('success', 'Changes saved.');
     }
 
     /** Delete a game and its local thumbnail. */
@@ -100,7 +99,7 @@ class GameController extends Controller
     /** @return array<string, mixed> */
     private function validated(Request $request): array
     {
-        return $request->validate(['name' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string'], 'release_date' => ['nullable', 'date'], 'thumbnail' => ['nullable', 'image', 'max:2048'], 'developer' => ['nullable', 'string', 'max:100'], 'categories' => ['array'], 'categories.*' => ['string', 'max:100']]);
+        return $request->validate(['name' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string'], 'release_date' => ['nullable', 'date'], 'thumbnail' => ['nullable', 'image', 'max:2048'], 'developer' => ['nullable', 'string', 'max:100'], 'categories' => ['array'], 'categories.*' => ['string', 'max:100'], 'category_ids' => ['array'], 'category_ids.*' => ['integer', 'exists:categories,id']]);
     }
 
     /** @param array<string, mixed> $data */
@@ -110,7 +109,9 @@ class GameController extends Controller
             $game->update(['developer_id' => Developer::firstOrCreate(['name' => trim($data['developer'])])->id]);
         }
 
-        $categoryIds = collect($data['categories'] ?? [])->filter()->map(fn (string $name): int => Category::firstOrCreate(['name' => trim($name)])->id)->all();
+        $categoryIds = array_key_exists('category_ids', $data)
+            ? collect($data['category_ids'])->filter()->unique()->values()->all()
+            : collect($data['categories'] ?? [])->filter()->map(fn (string $name): int => Category::firstOrCreate(['name' => trim($name)])->id)->all();
         $game->categories()->sync($categoryIds);
     }
 }

@@ -45,7 +45,7 @@ test('admin can manage games and their catalog relationships', function () {
             'developer' => 'Valve',
             'categories' => [],
         ])
-        ->assertRedirect();
+        ->assertRedirect(route('admin.games.index'));
 
     expect($game->refresh()->name)->toBe('Portal 2 Remastered')
         ->and($game->categories)->toBeEmpty();

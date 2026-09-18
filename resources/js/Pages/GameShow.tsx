@@ -1,4 +1,8 @@
 import { Head, Link, usePage } from '@inertiajs/react';
+
+import { FinishButton } from '@/Components/FinishButton';
+import { getContrastTextColor } from '@/Components/getContrastTextColor';
+import { LibraryButton } from '@/Components/LibraryButton';
 import { Navbar } from '@/Components/Navbar';
 import { useLibraryActions } from '@/Components/useLibraryActions';
 
@@ -21,6 +25,10 @@ export default function GameShow({ game, inLibrary, finished }: Props) {
     const { auth } = usePage().props as {
         auth: { user: object | null };
     };
+    const formattedReleaseDate = game.release_date
+        ?.split('-')
+        .reverse()
+        .join('/');
     const { toggleLibrary, toggleFinished } = useLibraryActions(
         game.id,
         inLibrary,
@@ -37,7 +45,15 @@ export default function GameShow({ game, inLibrary, finished }: Props) {
                     >
                         Back to catalog
                     </Link>
-                    <section className="flex flex-col gap-8 md:flex-row md:items-start">
+                    <section className="relative flex flex-col gap-8 md:flex-row md:items-start">
+                        {auth.user && (
+                            <LibraryButton
+                                gameName={game.name}
+                                inLibrary={inLibrary}
+                                onToggle={toggleLibrary}
+                                className="absolute right-0 top-0 z-10 h-10 w-10"
+                            />
+                        )}
                         <div className="shrink-0 md:w-56 lg:w-64">
                             <div className="aspect-[3/4] overflow-hidden rounded-2xl shadow-xl ring-1 ring-neutral-200 dark:ring-neutral-800">
                                 {game.thumbnail ? (
@@ -47,13 +63,11 @@ export default function GameShow({ game, inLibrary, finished }: Props) {
                                         className="h-full w-full object-cover"
                                     />
                                 ) : (
-                                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-900 via-slate-800 to-neutral-950 p-6 text-center text-2xl font-semibold text-white">
-                                        {game.name}
-                                    </div>
+                                    <div className="h-full w-full bg-gradient-to-br from-indigo-900 via-slate-800 to-neutral-950" />
                                 )}
                             </div>
                         </div>
-                        <div className="flex flex-1 flex-col gap-5">
+                        <div className="flex flex-1 flex-col gap-5 pr-12 md:pr-0">
                             <div>
                                 <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
                                     {game.name}
@@ -64,9 +78,9 @@ export default function GameShow({ game, inLibrary, finished }: Props) {
                                     </p>
                                 )}
                             </div>
-                            {game.release_date && (
+                            {formattedReleaseDate && (
                                 <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                                    Released {game.release_date}
+                                    Released {formattedReleaseDate}
                                 </p>
                             )}
                             {game.categories.length > 0 && (
@@ -74,12 +88,15 @@ export default function GameShow({ game, inLibrary, finished }: Props) {
                                     {game.categories.map((category) => (
                                         <span
                                             key={category.id}
-                                            className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
+                                            className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300"
                                             style={
                                                 category.color
                                                     ? {
                                                           backgroundColor:
                                                               category.color,
+                                                          color: getContrastTextColor(
+                                                              category.color,
+                                                          ),
                                                       }
                                                     : undefined
                                             }
@@ -96,25 +113,11 @@ export default function GameShow({ game, inLibrary, finished }: Props) {
                             )}
                             {auth.user && (
                                 <div className="flex flex-wrap gap-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
-                                    <button
-                                        type="button"
-                                        onClick={toggleLibrary}
-                                        className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-                                    >
-                                        {inLibrary
-                                            ? 'Remove from library'
-                                            : 'Add to library'}
-                                    </button>
                                     {inLibrary && (
-                                        <button
-                                            type="button"
-                                            onClick={toggleFinished}
-                                            className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium dark:border-neutral-700"
-                                        >
-                                            {finished
-                                                ? 'Mark unfinished'
-                                                : 'Mark finished'}
-                                        </button>
+                                        <FinishButton
+                                            finished={finished}
+                                            onToggle={toggleFinished}
+                                        />
                                     )}
                                 </div>
                             )}

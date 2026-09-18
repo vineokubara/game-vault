@@ -35,6 +35,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 ## Frontend Bundling
 
 - If the user doesn't see a frontend change reflected in the UI, it could mean they need to run `npm run build`, `npm run dev`, or `composer run dev`. Ask them.
+- Do not run `npm run build` after every frontend change. When the Vite dev server is running, rely on HMR for routine UI edits; run the production build for deployment, explicit validation requests, or when a production-only bundling/type issue needs verification.
 
 ## Responsive Frontend
 

@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 
+import { LibraryButton } from '@/Components/LibraryButton';
 import { useLibraryActions } from '@/Components/useLibraryActions';
 
 export type GameCardData = {
@@ -39,23 +40,12 @@ export function GameCard({ game }: GameCardProps) {
                         )}
                     </div>
                 </Link>
-                <button
-                    type="button"
-                    onClick={toggleLibrary}
-                    aria-label={
-                        game.in_library
-                            ? 'Remove from library'
-                            : 'Add to library'
-                    }
-                    title={
-                        game.in_library
-                            ? 'Remove from library'
-                            : 'Add to library'
-                    }
-                    className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-2xl leading-none text-indigo-700 shadow-md transition-colors hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:bg-neutral-900/95 dark:text-indigo-300 dark:hover:bg-neutral-800 dark:focus:ring-offset-neutral-900"
-                >
-                    {game.in_library ? '-' : '+'}
-                </button>
+                <LibraryButton
+                    gameName={game.name}
+                    inLibrary={game.in_library}
+                    onToggle={toggleLibrary}
+                    className="absolute right-3 top-3 z-10 h-9 w-9"
+                />
             </div>
 
             <div className="flex flex-1 flex-col gap-2 p-3">

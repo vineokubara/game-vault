@@ -1,11 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\GameController as AdminGameController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\Admin\GameController as AdminGameController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -40,6 +41,7 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
     Route::resource('games', AdminGameController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+    Route::resource('categories', AdminCategoryController::class)->except(['show']);
 });
 
 require __DIR__.'/auth.php';

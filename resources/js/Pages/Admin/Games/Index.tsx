@@ -6,8 +6,6 @@ type Game = {
     id: number;
     name: string;
     thumbnail: string | null;
-    release_date: string | null;
-    developer: string | null;
     categories: { name: string; color: string | null }[];
 };
 type Props = {
@@ -80,15 +78,7 @@ export default function AdminGamesIndex({ games, meta, filters }: Props) {
                                             <p className="truncate text-sm font-semibold">
                                                 {game.name}
                                             </p>
-                                            <p className="truncate text-xs text-neutral-500">
-                                                {game.developer ??
-                                                    'No developer'}
-                                            </p>
                                         </div>
-                                        <span className="hidden text-xs text-neutral-400 lg:block">
-                                            {game.release_date ??
-                                                'No release date'}
-                                        </span>
                                         <Link
                                             href={`/admin/games/${game.id}/edit`}
                                             className="rounded-md px-3 py-1.5 text-sm text-indigo-600 hover:bg-indigo-50"

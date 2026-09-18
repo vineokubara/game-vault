@@ -49,12 +49,31 @@ export function Navbar({ children, header }: Props) {
                             </Link>
                         )}
                         {auth.user?.is_admin && (
-                            <Link
-                                href="/admin/games"
-                                className="rounded-md px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
-                            >
-                                Admin
-                            </Link>
+                            <div className="group relative">
+                                <button
+                                    type="button"
+                                    aria-haspopup="true"
+                                    className="rounded-md px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                                >
+                                    Admin
+                                </button>
+                                <div className="invisible absolute left-0 top-full z-50 pt-2 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                                    <div className="w-44 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
+                                        <Link
+                                            href="/admin/games"
+                                            className="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                                        >
+                                            Games
+                                        </Link>
+                                        <Link
+                                            href="/admin/categories"
+                                            className="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                                        >
+                                            Categories
+                                        </Link>
+                                    </div>
+                                </div>
+                            </div>
                         )}
                     </nav>
                     <div className="flex items-center gap-2">

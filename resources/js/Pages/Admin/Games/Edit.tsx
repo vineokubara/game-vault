@@ -1,5 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEvent } from 'react';
+import { getContrastTextColor } from '@/Components/getContrastTextColor';
 import { Navbar } from '@/Components/Navbar';
 
 type Game = {
@@ -9,9 +10,10 @@ type Game = {
     release_date: string | null;
     thumbnail: string | null;
     developer: string | null;
-    categories: string[];
+    category_ids: number[];
 } | null;
-type Props = { game: Game; allCategories: string[]; allDevelopers: string[] };
+type Category = { id: number; name: string; color: string | null };
+type Props = { game: Game; allCategories: Category[]; allDevelopers: string[] };
 
 export default function AdminGameEdit({ game, allCategories }: Props) {
     const form = useForm({
@@ -19,7 +21,7 @@ export default function AdminGameEdit({ game, allCategories }: Props) {
         description: game?.description ?? '',
         release_date: game?.release_date ?? '',
         developer: game?.developer ?? '',
-        categories: game?.categories ?? ([] as string[]),
+        category_ids: game?.category_ids ?? ([] as number[]),
     });
     function submit(event: FormEvent) {
         event.preventDefault();
@@ -31,12 +33,6 @@ export default function AdminGameEdit({ game, allCategories }: Props) {
             <Head title={game ? `Edit - ${game.name}` : 'Add game'} />
             <Navbar>
                 <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-                    <Link
-                        href="/admin/games"
-                        className="text-sm text-neutral-500"
-                    >
-                        Back to games
-                    </Link>
                     <h1 className="mb-8 mt-4 text-3xl font-bold tracking-tight">
                         {game ? 'Edit game' : 'Add game'}
                     </h1>
@@ -95,45 +91,65 @@ export default function AdminGameEdit({ game, allCategories }: Props) {
                                 className="min-h-28 rounded-lg border border-neutral-200 px-3 py-2 font-normal dark:border-neutral-700 dark:bg-neutral-950"
                             />
                         </label>
-                        <label className="grid gap-1.5 text-sm font-medium">
-                            Categories
+                        <div className="grid gap-1.5 text-sm font-medium">
                             <span className="flex flex-wrap gap-2 font-normal">
                                 {allCategories.map((category) => (
                                     <button
-                                        key={category}
+                                        key={category.id}
                                         type="button"
                                         onClick={() =>
                                             form.setData(
-                                                'categories',
-                                                form.data.categories.includes(
-                                                    category,
+                                                'category_ids',
+                                                form.data.category_ids.includes(
+                                                    category.id,
                                                 )
-                                                    ? form.data.categories.filter(
-                                                          (value) =>
-                                                              value !==
-                                                              category,
+                                                    ? form.data.category_ids.filter(
+                                                          (id) =>
+                                                              id !==
+                                                              category.id,
                                                       )
                                                     : [
                                                           ...form.data
-                                                              .categories,
-                                                          category,
+                                                              .category_ids,
+                                                          category.id,
                                                       ],
                                             )
                                         }
-                                        className={`rounded-full px-3 py-1 text-xs ${form.data.categories.includes(category) ? 'bg-indigo-600 text-white' : 'bg-neutral-100 dark:bg-neutral-800'}`}
+                                        style={
+                                            form.data.category_ids.includes(
+                                                category.id,
+                                            ) && category.color
+                                                ? {
+                                                      backgroundColor:
+                                                          category.color,
+                                                      color: getContrastTextColor(
+                                                          category.color,
+                                                      ),
+                                                  }
+                                                : undefined
+                                        }
+                                        className={`rounded-full px-3 py-1 text-xs ${form.data.category_ids.includes(category.id) ? 'font-bold' : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'}`}
                                     >
-                                        {category}
+                                        {category.name}
                                     </button>
                                 ))}
                             </span>
-                        </label>
-                        <button
-                            type="submit"
-                            disabled={form.processing}
-                            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white"
-                        >
-                            Save game
-                        </button>
+                        </div>
+                        <div className="flex items-center justify-end gap-3">
+                            <button
+                                type="submit"
+                                disabled={form.processing}
+                                className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white"
+                            >
+                                Save game
+                            </button>
+                            <Link
+                                href="/admin/games"
+                                className="rounded-md border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                            >
+                                Cancel
+                            </Link>
+                        </div>
                     </form>
                 </main>
             </Navbar>
