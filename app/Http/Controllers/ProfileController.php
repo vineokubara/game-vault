@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -59,5 +60,38 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return Redirect::to('/');
+    }
+
+    /**
+     * Update the authenticated user's avatar using the local public disk.
+     */
+    public function updateAvatar(Request $request): RedirectResponse
+    {
+        $request->validate(['avatar' => ['required', 'image', 'max:2048']]);
+        $user = $request->user();
+
+        if ($user->avatar) {
+            Storage::disk('s3')->delete($user->avatar);
+        }
+
+        $path = $request->file('avatar')->store('avatars', 's3');
+        $user->update(['avatar' => $path]);
+
+        return back()->with('status', 'avatar-updated');
+    }
+
+    /**
+     * Remove the authenticated user's avatar.
+     */
+    public function destroyAvatar(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->avatar) {
+            Storage::disk('s3')->delete($user->avatar);
+            $user->update(['avatar' => null]);
+        }
+
+        return back()->with('status', 'avatar-removed');
     }
 }

@@ -1,11 +1,10 @@
 import DangerButton from '@/Components/DangerButton';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
-import Modal from '@/Components/Modal';
 import SecondaryButton from '@/Components/SecondaryButton';
 import TextInput from '@/Components/TextInput';
 import { useForm } from '@inertiajs/react';
-import { FormEventHandler, useRef, useState } from 'react';
+import { FormEventHandler, useId, useRef, useState } from 'react';
 
 export default function DeleteUserForm({
     className = '',
@@ -14,6 +13,7 @@ export default function DeleteUserForm({
 }) {
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
     const passwordInput = useRef<HTMLInputElement>(null);
+    const titleId = useId();
 
     const {
         data,
@@ -52,11 +52,11 @@ export default function DeleteUserForm({
     return (
         <section className={`space-y-6 ${className}`}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900">
+                <h2 className="text-lg font-medium text-neutral-100">
                     Delete Account
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-neutral-400">
                     Once your account is deleted, all of its resources and data
                     will be permanently deleted. Before deleting your account,
                     please download any data or information that you wish to
@@ -68,57 +68,77 @@ export default function DeleteUserForm({
                 Delete Account
             </DangerButton>
 
-            <Modal show={confirmingUserDeletion} onClose={closeModal}>
-                <form onSubmit={deleteUser} className="p-6">
-                    <h2 className="text-lg font-medium text-gray-900">
-                        Are you sure you want to delete your account?
-                    </h2>
+            {confirmingUserDeletion && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/50 p-4"
+                    role="presentation"
+                    onClick={closeModal}
+                >
+                    <div
+                        className="w-full max-w-lg rounded-lg border border-neutral-800 bg-neutral-900 p-6 shadow-xl"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby={titleId}
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <form onSubmit={deleteUser}>
+                            <h2
+                                id={titleId}
+                                className="text-lg font-medium text-neutral-100"
+                            >
+                                Are you sure you want to delete your account?
+                            </h2>
 
-                    <p className="mt-1 text-sm text-gray-600">
-                        Once your account is deleted, all of its resources and
-                        data will be permanently deleted. Please enter your
-                        password to confirm you would like to permanently delete
-                        your account.
-                    </p>
+                            <p className="mt-1 text-sm text-neutral-400">
+                                Once your account is deleted, all of its
+                                resources and data will be permanently deleted.
+                                Please enter your password to confirm you would
+                                like to permanently delete your account.
+                            </p>
 
-                    <div className="mt-6">
-                        <InputLabel
-                            htmlFor="password"
-                            value="Password"
-                            className="sr-only"
-                        />
+                            <div className="mt-6">
+                                <InputLabel
+                                    htmlFor="password"
+                                    value="Password"
+                                    className="sr-only"
+                                />
 
-                        <TextInput
-                            id="password"
-                            type="password"
-                            name="password"
-                            ref={passwordInput}
-                            value={data.password}
-                            onChange={(e) =>
-                                setData('password', e.target.value)
-                            }
-                            className="mt-1 block w-3/4"
-                            isFocused
-                            placeholder="Password"
-                        />
+                                <TextInput
+                                    id="password"
+                                    type="password"
+                                    name="password"
+                                    ref={passwordInput}
+                                    value={data.password}
+                                    onChange={(e) =>
+                                        setData('password', e.target.value)
+                                    }
+                                    className="mt-1 block w-3/4"
+                                    isFocused
+                                    placeholder="Password"
+                                />
 
-                        <InputError
-                            message={errors.password}
-                            className="mt-2"
-                        />
+                                <InputError
+                                    message={errors.password}
+                                    className="mt-2"
+                                />
+                            </div>
+
+                            <div className="mt-6 flex justify-end gap-3">
+                                <SecondaryButton
+                                    type="button"
+                                    onClick={closeModal}
+                                >
+                                    Cancel
+                                </SecondaryButton>
+
+                                <DangerButton disabled={processing}>
+                                    Delete Account
+                                </DangerButton>
+                            </div>
+                        </form>
                     </div>
-
-                    <div className="mt-6 flex justify-end">
-                        <SecondaryButton onClick={closeModal}>
-                            Cancel
-                        </SecondaryButton>
-
-                        <DangerButton className="ms-3" disabled={processing}>
-                            Delete Account
-                        </DangerButton>
-                    </div>
-                </form>
-            </Modal>
+                </div>
+            )}
         </section>
     );
 }

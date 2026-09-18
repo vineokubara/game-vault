@@ -35,10 +35,46 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 ## Frontend Bundling
 
 - If the user doesn't see a frontend change reflected in the UI, it could mean they need to run `npm run build`, `npm run dev`, or `composer run dev`. Ask them.
+- Do not run `npm run build` after every frontend change. When the Vite dev server is running, rely on HMR for routine UI edits; run the production build for deployment, explicit validation requests, or when a production-only bundling/type issue needs verification.
+
+## Responsive Frontend
+
+- All newly created or substantially updated pages, components, and layouts must be responsive across mobile, tablet, and desktop viewport sizes.
+- Use responsive layout primitives and avoid fixed widths that cause horizontal overflow or clipped content.
+- Check interactive controls, typography, spacing, images, tables, and navigation at narrow and wide viewport sizes before finalizing frontend changes.
 
 ## Documentation Files
 
 - You must only create documentation files if explicitly requested by the user.
+
+## Project Documentation Standards
+
+- Add or update a concise docblock, docstring, or equivalent API annotation for every method or function created or updated.
+- Document purpose, parameters, return values, side effects, and thrown exceptions when they are not clear from the signature and implementation.
+- Keep documentation accurate and focused on the public behavior; do not restate obvious code.
+
+## Comments
+
+- Do not add comments by default.
+- Add a short comment only when requested or when the logic is complex, non-obvious, or constrained by an important external requirement.
+- Prefer clear names and simple structure over explanatory comments.
+
+## Tests
+
+- Create or update unit tests for every method or function created or updated.
+- Create or update feature or integration tests for every route created or updated, covering authorization, validation, response behavior, and important failure paths where applicable.
+- Keep tests focused on observable behavior and follow the repository's existing Pest and Laravel testing conventions.
+
+## Local Tooling
+
+- PHP and Composer are not installed locally in this environment; they are provided by the Docker app container.
+- Run Laravel and Composer commands through the container, for example: `docker compose exec app php artisan ...` and `docker compose exec app composer ...`.
+- Do not assume `php` or `composer` are available directly on the host machine; use the proper `docker compose exec` invocation for all relevant commands.
+- Node.js and npm are provided by the Docker app container. Run Node.js, npm, npx, Vite, and related frontend commands through the container, for example: `docker compose exec app npm run build` or `docker compose exec app npm run dev -- --host 0.0.0.0`.
+- Do not run `node`, `npm`, `npx`, or other JavaScript tooling directly on the host machine; use the proper `docker compose exec app` invocation instead.
+- After creating or updating frontend files, format the touched files with Prettier through the app container, for example: `docker compose exec app npx prettier --write resources/js/Pages/Example.tsx`.
+- After creating or updating PHP files, format the changes with Pint through the app container: `docker compose exec app vendor/bin/pint --dirty --format agent`.
+- Run the applicable formatter before finalizing changes; if the app container is unavailable, report the blocker instead of running formatter tools on the host.
 
 ## Replies
 

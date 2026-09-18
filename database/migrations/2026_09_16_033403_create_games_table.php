@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('games', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->foreignId('developer_id')->nullable()->constrained()->nullOnDelete();
             $table->text('description')->nullable();
             $table->date('release_date')->nullable();
             $table->string('thumbnail')->nullable();
