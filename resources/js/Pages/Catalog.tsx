@@ -13,8 +13,16 @@ type Game = {
     in_library: boolean;
     finished: boolean;
 };
+
+type Category = {
+    id: number;
+    name: string;
+    color: string;
+};
+
 type Props = {
     games: Game[];
+    allCategories: Category[];
     meta: {
         current_page: number;
         last_page: number;
@@ -22,35 +30,76 @@ type Props = {
         from: number;
         to: number;
     };
-    filters: { search: string };
+    filters: {
+        search: string;
+        categories: string[];
+    };
 };
 
-export default function Catalog({ games, meta, filters }: Props) {
+export default function Catalog({
+    games,
+    allCategories,
+    meta,
+    filters,
+}: Props) {
     const { auth } = usePage().props as { auth: { user: unknown | null } };
     const [search, setSearch] = useState(filters.search);
+    const [categories, setCategories] = useState(filters.categories);
+
+    useEffect(() => {
+        const value = categories;
+        if (JSON.stringify(value) === JSON.stringify(filters.categories))
+            return;
+        const timer = setTimeout(
+            () =>
+                router.get(
+                    '/catalog',
+                    value ? { ...filters, categories: value } : {},
+                    {
+                        preserveState: true,
+                        replace: true,
+                        only: ['games', 'allCategories', 'meta', 'filters'],
+                    },
+                ),
+            400,
+        );
+        return () => clearTimeout(timer);
+    }, [categories, filters.categories]);
+
     useEffect(() => {
         const value = search.trim();
         if (value === filters.search || (value.length > 0 && value.length < 3))
             return;
         const timer = setTimeout(
             () =>
-                router.get('/catalog', value ? { search: value } : {}, {
-                    preserveState: true,
-                    replace: true,
-                    only: ['games', 'meta', 'filters'],
-                }),
+                router.get(
+                    '/catalog',
+                    value ? { ...filters, search: value } : {},
+                    {
+                        preserveState: true,
+                        replace: true,
+                        only: ['games', 'allCategories', 'meta', 'filters'],
+                    },
+                ),
             value ? 400 : 0,
         );
         return () => clearTimeout(timer);
     }, [search, filters.search]);
+
     function goToPage(page: number) {
         router.get(
             '/catalog',
             {
                 ...(filters.search ? { search: filters.search } : {}),
+                ...(filters.categories
+                    ? { categories: filters.categories }
+                    : {}),
                 ...(page > 1 ? { page } : {}),
             },
-            { preserveState: true, only: ['games', 'meta', 'filters'] },
+            {
+                preserveState: true,
+                only: ['games', 'allCategories', 'meta', 'filters'],
+            },
         );
     }
     return (
@@ -75,6 +124,55 @@ export default function Catalog({ games, meta, filters }: Props) {
                             placeholder="Search games..."
                             className="w-full rounded-lg border border-neutral-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900"
                         />
+                        <button
+                            type="button"
+                            onClick={() => setSearch('')}
+                            className="mt-2 rounded-lg border border-neutral-200 bg-white px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                        >
+                            Clear
+                        </button>
+                    </div>
+                    <div className="mb-6">
+                        {allCategories.map((category) => (
+                            <label key={category.id} className="mr-4">
+                                <input
+                                    type="radio"
+                                    name="category"
+                                    value={category.id}
+                                    checked={filters.categories.includes(
+                                        String(category.id),
+                                    )}
+                                    onClick={() => {
+                                        if (
+                                            !filters.categories.includes(
+                                                String(category.id),
+                                            )
+                                        ) {
+                                            setCategories([
+                                                ...filters.categories,
+                                                String(category.id),
+                                            ]);
+                                        } else {
+                                            setCategories(
+                                                filters.categories.filter(
+                                                    (id) =>
+                                                        id !==
+                                                        String(category.id),
+                                                ),
+                                            );
+                                        }
+                                    }}
+                                />
+                                {category.name}
+                            </label>
+                        ))}
+                        <button
+                            type="button"
+                            onClick={() => setCategories([])}
+                            className="mt-2 rounded-lg border border-neutral-200 bg-white px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                        >
+                            Clear
+                        </button>
                     </div>
                     {games.length > 0 ? (
                         <>
@@ -145,7 +243,9 @@ export default function Catalog({ games, meta, filters }: Props) {
                         <div className="rounded-xl border border-dashed border-neutral-300 py-24 text-center text-neutral-500 dark:border-neutral-700">
                             {filters.search
                                 ? `No games found for "${filters.search}"`
-                                : 'No games yet'}
+                                : filters.categories.length > 0
+                                  ? 'No games found for this category'
+                                  : 'No games yet'}
                         </div>
                     )}
                 </main>

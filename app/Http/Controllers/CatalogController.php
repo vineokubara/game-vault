@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\CatalogSearchRequest;
+use App\Http\Requests\CatalogFiltersRequest;
 use App\Models\Game;
+use App\Models\Category;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -12,13 +13,17 @@ class CatalogController extends Controller
     /**
      * Display the searchable, paginated catalog.
      */
-    public function index(CatalogSearchRequest $request): Response
+    public function index(CatalogFiltersRequest $request): Response
     {
         $search = (string) ($request->validated('search') ?? '');
         $libraryGames = $request->user()?->games()->get()->keyBy('id') ?? collect();
         $paginator = Game::query()
-            ->with('developer')
+            ->with(['developer', 'categories'])
             ->when(strlen($search) >= 3, fn ($query) => $query->where('name', 'like', "%{$search}%"))
+            ->when($request->filled('categories'), function ($query) use ($request) {
+                $categories = (array) $request->input('categories');
+                $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categories), count($categories)); // Exclude games that do not have all selected categories
+            })
             ->orderBy('name')
             ->paginate(18)
             ->withQueryString();
@@ -33,6 +38,11 @@ class CatalogController extends Controller
                 'in_library' => $libraryGames->has($game->id),
                 'finished' => (bool) $libraryGames->get($game->id)?->pivot?->finished,
             ])->values(),
+            'allCategories' => Category::all()->map(fn ($category) => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'color' => $category->color,
+            ])->values(),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
                 'last_page' => $paginator->lastPage(),
@@ -40,7 +50,10 @@ class CatalogController extends Controller
                 'from' => $paginator->firstItem() ?? 0,
                 'to' => $paginator->lastItem() ?? 0,
             ],
-            'filters' => ['search' => strlen($search) >= 3 ? $search : ''],
+            'filters' => [
+                'search' => strlen($search) >= 3 ? $search : '',
+                'categories' => $request->input('categories', []),
+            ],
         ]);
     }
 }
