@@ -46,7 +46,7 @@ export default function GameShow({ game, inLibrary, finished }: Props) {
                         Back to catalog
                     </Link>
                     <section className="relative flex flex-col gap-8 md:flex-row md:items-start">
-                        {auth.user && (
+                        {!auth.user?.is_admin && (
                             <LibraryButton
                                 gameName={game.name}
                                 inLibrary={inLibrary}

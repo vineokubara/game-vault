@@ -29,10 +29,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['verified'])->name('dashboard');
 
     // Library
-    Route::get('/my-games', [LibraryController::class, 'index'])->name('my-games');
-    Route::post('/my-games/{game}', [LibraryController::class, 'store'])->name('my-games.store');
-    Route::patch('/my-games/{game}', [LibraryController::class, 'update'])->name('my-games.update');
-    Route::delete('/my-games/{game}', [LibraryController::class, 'destroy'])->name('my-games.destroy');
+    Route::middleware('check.user')->group(function () {
+        Route::get('/my-games', [LibraryController::class, 'index'])->name('my-games');
+        Route::post('/my-games/{game}', [LibraryController::class, 'store'])->name('my-games.store');
+        Route::patch('/my-games/{game}', [LibraryController::class, 'update'])->name('my-games.update');
+        Route::delete('/my-games/{game}', [LibraryController::class, 'destroy'])->name('my-games.destroy');
+    });
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -42,7 +44,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Admin
-    Route::middleware('verified')->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware(['verified', 'check.admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::resource('games', AdminGameController::class)->except(['show']);
         Route::resource('categories', AdminCategoryController::class)->except(['show']);
     });

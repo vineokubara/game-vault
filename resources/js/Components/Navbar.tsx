@@ -33,7 +33,7 @@ export function Navbar({ children, header }: Props) {
                         >
                             Catalog
                         </Link>
-                        {auth.user && (
+                        {!auth.user?.is_admin && (
                             <Link
                                 href="/my-games"
                                 className="rounded-md px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
@@ -56,7 +56,7 @@ export function Navbar({ children, header }: Props) {
                                     aria-haspopup="true"
                                     className="rounded-md px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
                                 >
-                                    Admin
+                                    Manage
                                 </button>
                                 <div className="invisible absolute left-0 top-full z-50 pt-2 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
                                     <div className="w-44 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-lg dark:border-neutral-800 dark:bg-neutral-900">

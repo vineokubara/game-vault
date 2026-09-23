@@ -188,6 +188,7 @@ export default function Catalog({
                                                     game.in_library,
                                             } as GameCardData
                                         }
+                                        canAdd={!auth.user?.is_admin}
                                     />
                                 ))}
                             </div>

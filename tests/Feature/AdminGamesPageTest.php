@@ -15,7 +15,7 @@ test('admin pages reject non-admin users', function () {
 
 test('admin can manage games and their catalog relationships', function () {
     Storage::fake('s3');
-    $admin = User::factory()->create(['is_admin' => true]);
+    $admin = User::factory()->admin()->create();
     $category = Category::create(['name' => 'Action']);
 
     $this->actingAs($admin)->get(route('admin.games.index'))

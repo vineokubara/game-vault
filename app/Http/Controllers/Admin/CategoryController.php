@@ -17,8 +17,6 @@ class CategoryController extends Controller
      */
     public function index(): Response
     {
-        abort_unless(request()->user()->is_admin, 403);
-
         return Inertia::render('Admin/Categories/Index', [
             'categories' => Category::withCount('games')->orderBy('name')->get(['id', 'name', 'color']),
         ]);
@@ -29,8 +27,6 @@ class CategoryController extends Controller
      */
     public function create(): Response
     {
-        abort_unless(request()->user()->is_admin, 403);
-
         return Inertia::render('Admin/Categories/Edit', ['category' => null]);
     }
 
@@ -49,8 +45,6 @@ class CategoryController extends Controller
      */
     public function edit(Category $category): Response
     {
-        abort_unless(request()->user()->is_admin, 403);
-
         return Inertia::render('Admin/Categories/Edit', [
             'category' => $category->only(['id', 'name', 'color']),
         ]);
@@ -71,8 +65,6 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category): RedirectResponse
     {
-        abort_unless(request()->user()->is_admin, 403);
-
         $category->delete();
 
         return redirect()->route('admin.categories.index')->with('success', 'Category deleted.');
