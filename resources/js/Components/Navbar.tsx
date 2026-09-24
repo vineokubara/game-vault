@@ -18,13 +18,13 @@ export function Navbar({ children, header }: Props) {
             <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/85 backdrop-blur-md dark:border-neutral-800 dark:bg-neutral-950/85">
                 <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
                     <Link
-                        href="/catalog"
+                        href="/"
                         className="flex items-center gap-2 font-bold"
                     >
                         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-lg text-white">
                             +
                         </span>
-                        <span>GameCatalog</span>
+                        <span>Game Vault</span>
                     </Link>
                     <nav className="hidden items-center gap-1 md:flex">
                         <Link
