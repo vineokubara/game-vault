@@ -12,7 +12,7 @@ use Inertia\Response;
 class CatalogController extends Controller
 {
     /**
-     * Display the searchable, paginated catalog.
+     * Display the filtered, paginated catalog.
      */
     public function index(CatalogFiltersRequest $request): Response
     {
@@ -29,8 +29,7 @@ class CatalogController extends Controller
                 $query->whereHas('platforms', fn ($q) => $q->where('platforms.id', $request->input('platform')))
             )
             ->orderBy('name')
-            ->paginate(18)
-            ->withQueryString();
+            ->paginate(18);
 
         return Inertia::render('Catalog', [
             'games' => collect($paginator->items())->map(fn (Game $game): array => [
@@ -42,12 +41,12 @@ class CatalogController extends Controller
                 'in_library' => $libraryGames->has($game->id),
                 'finished' => (bool) $libraryGames->get($game->id)?->pivot?->finished,
             ])->values(),
-            'allCategories' => Category::all()->map(fn ($category) => [
+            'allCategories' => Category::query()->orderBy('name')->get()->map(fn ($category) => [
                 'id' => $category->id,
                 'name' => $category->name,
                 'color' => $category->color,
             ])->values(),
-            'allPlatforms' => Platform::all()->map(fn ($platform) => [
+            'allPlatforms' => Platform::query()->orderBy('name')->get()->map(fn ($platform) => [
                 'id' => $platform->id,
                 'name' => $platform->name,
             ])->values(),
