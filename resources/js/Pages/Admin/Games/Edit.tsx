@@ -11,18 +11,32 @@ type Game = {
     thumbnail: string | null;
     developer: string | null;
     category_ids: number[];
+    platform_ids: number[];
 } | null;
+
 type Category = { id: number; name: string; color: string | null };
-type Props = { game: Game; allCategories: Category[]; allDevelopers: string[] };
+
+type Props = {
+    game: Game;
+    allCategories: Category[];
+    allDevelopers: string[];
+    allPlatforms: { id: number; name: string }[];
+};
+
 const allowedThumbnailExtensions = ['jpg', 'jpeg', 'png', 'webp'];
 
-export default function AdminGameEdit({ game, allCategories }: Props) {
+export default function AdminGameEdit({
+    game,
+    allCategories,
+    allPlatforms,
+}: Props) {
     const form = useForm({
         name: game?.name ?? '',
         description: game?.description ?? '',
         release_date: game?.release_date ?? '',
         developer: game?.developer ?? '',
         category_ids: game?.category_ids ?? ([] as number[]),
+        platform_ids: game?.platform_ids ?? ([] as number[]),
         thumbnail: null as File | null,
     });
     const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(
@@ -223,6 +237,37 @@ export default function AdminGameEdit({ game, allCategories }: Props) {
                                         className={`rounded-full px-3 py-1 text-xs ${form.data.category_ids.includes(category.id) ? 'font-bold' : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'}`}
                                     >
                                         {category.name}
+                                    </button>
+                                ))}
+                            </span>
+                        </div>
+                        <div className="grid gap-1.5 text-sm font-medium">
+                            <span className="flex flex-wrap gap-2 font-normal">
+                                {allPlatforms.map((platform) => (
+                                    <button
+                                        key={platform.id}
+                                        type="button"
+                                        onClick={() =>
+                                            form.setData(
+                                                'platform_ids',
+                                                form.data.platform_ids.includes(
+                                                    platform.id,
+                                                )
+                                                    ? form.data.platform_ids.filter(
+                                                          (id) =>
+                                                              id !==
+                                                              platform.id,
+                                                      )
+                                                    : [
+                                                          ...form.data
+                                                              .platform_ids,
+                                                          platform.id,
+                                                      ],
+                                            )
+                                        }
+                                        className={`rounded-full px-3 py-1 text-xs ${form.data.platform_ids.includes(platform.id) ? 'font-bold' : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'}`}
+                                    >
+                                        {platform.name}
                                     </button>
                                 ))}
                             </span>

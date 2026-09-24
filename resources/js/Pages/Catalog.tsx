@@ -20,9 +20,15 @@ type Category = {
     color: string;
 };
 
+type Platform = {
+    id: number;
+    name: string;
+};
+
 type Props = {
     games: Game[];
     allCategories: Category[];
+    allPlatforms: Platform[];
     meta: {
         current_page: number;
         last_page: number;
@@ -33,18 +39,21 @@ type Props = {
     filters: {
         search: string;
         categories: string[];
+        platform: string;
     };
 };
 
 export default function Catalog({
     games,
     allCategories,
+    allPlatforms,
     meta,
     filters,
 }: Props) {
     const { auth } = usePage().props as { auth: { user: unknown | null } };
     const [search, setSearch] = useState(filters.search);
     const [categories, setCategories] = useState(filters.categories);
+    const [platform, setPlatform] = useState(filters.platform);
 
     useEffect(() => {
         const value = categories;
@@ -65,6 +74,25 @@ export default function Catalog({
         );
         return () => clearTimeout(timer);
     }, [categories, filters.categories]);
+
+    useEffect(() => {
+        const value = platform;
+        if (value === filters.platform) return;
+        const timer = setTimeout(
+            () =>
+                router.get(
+                    '/catalog',
+                    value ? { ...filters, platform: value } : {},
+                    {
+                        preserveState: true,
+                        replace: true,
+                        only: ['games', 'allCategories', 'meta', 'filters'],
+                    },
+                ),
+            400,
+        );
+        return () => clearTimeout(timer);
+    }, [platform, filters.platform]);
 
     useEffect(() => {
         const value = search.trim();
@@ -94,11 +122,18 @@ export default function Catalog({
                 ...(filters.categories
                     ? { categories: filters.categories }
                     : {}),
+                ...(filters.platform ? { platform: filters.platform } : {}),
                 ...(page > 1 ? { page } : {}),
             },
             {
                 preserveState: true,
-                only: ['games', 'allCategories', 'meta', 'filters'],
+                only: [
+                    'games',
+                    'allCategories',
+                    'allPlatforms',
+                    'meta',
+                    'filters',
+                ],
             },
         );
     }
@@ -169,6 +204,31 @@ export default function Catalog({
                         <button
                             type="button"
                             onClick={() => setCategories([])}
+                            className="mt-2 rounded-lg border border-neutral-200 bg-white px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                        >
+                            Clear
+                        </button>
+                    </div>
+                    <div className="mb-6">
+                        {allPlatforms.map((platform) => (
+                            <label key={platform.id} className="mr-4">
+                                <input
+                                    type="radio"
+                                    name="platform"
+                                    value={platform.id}
+                                    checked={
+                                        filters.platform === String(platform.id)
+                                    }
+                                    onChange={(event) =>
+                                        setPlatform(String(platform.id))
+                                    }
+                                />
+                                {platform.name}
+                            </label>
+                        ))}
+                        <button
+                            type="button"
+                            onClick={() => setPlatform('')}
                             className="mt-2 rounded-lg border border-neutral-200 bg-white px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
                         >
                             Clear

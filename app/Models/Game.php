@@ -75,4 +75,9 @@ class Game extends Model
             ->withPivot(['favorited', 'finished'])
             ->withTimestamps();
     }
+
+    public function platforms(): BelongsToMany
+    {
+        return $this->belongsToMany(Platform::class, 'platform_game');
+    }
 }

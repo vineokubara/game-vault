@@ -37,18 +37,15 @@ export default function AdminGamesIndex({ games, meta, filters }: Props) {
                 <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
                     <div className="mb-6 flex items-end justify-between gap-4">
                         <div>
-                            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-                                Admin
-                            </p>
                             <h1 className="mt-1 text-3xl font-bold tracking-tight">
-                                Game Catalog
+                                Game List
                             </h1>
                         </div>
                         <Link
                             href="/admin/games/create"
                             className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white"
                         >
-                            Add game
+                            Add Game
                         </Link>
                     </div>
                     <input
