@@ -119,12 +119,12 @@ export default function Catalog({
     }
     return (
         <>
-            <Head title="Game Catalog" />
+            <Head title="Game Vault" />
             <Navbar>
                 <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
                     <div className="mb-6">
                         <h1 className="text-3xl font-bold tracking-tight">
-                            Game Catalog
+                            Game Vault
                         </h1>
                     </div>
                     <div className="mb-6">
