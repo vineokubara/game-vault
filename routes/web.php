@@ -26,6 +26,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/my-games/{game}', [LibraryController::class, 'store'])->name('my-games.store');
         Route::patch('/my-games/{game}', [LibraryController::class, 'update'])->name('my-games.update');
         Route::delete('/my-games/{game}', [LibraryController::class, 'destroy'])->name('my-games.destroy');
+
+        Route::post('/my-games/{game}/rate', [LibraryController::class, 'rate'])->name('my-games.rate');
     });
 
     // Profile

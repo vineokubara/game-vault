@@ -7,7 +7,8 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
@@ -47,13 +48,26 @@ class User extends Authenticatable
     }
 
     /**
-     * @return BelongsToMany<Game, $this>
+     * @return HasManyThrough<Game, UserGame>
      */
-    public function games(): BelongsToMany
+    public function games(): HasManyThrough
     {
-        return $this->belongsToMany(Game::class, 'user_game')
-            ->using(UserGame::class)
-            ->withPivot(['favorited', 'finished'])
-            ->withTimestamps();
+        return $this->hasManyThrough(
+            Game::class, 
+            UserGame::class, 
+            'user_id', 
+            'id', 
+            'id', 
+            'game_id'
+        );
+    }
+
+    /**
+     * @return HasMany<UserRating>
+     */
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(UserRating::class, 'user_id')
+            ->orderBy('created_at', 'desc');
     }
 }

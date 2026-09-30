@@ -1,9 +1,8 @@
-import { Head, Link } from '@inertiajs/react';
-
-import { FinishButton } from '@/Components/FinishButton';
-import { LibraryButton } from '@/Components/LibraryButton';
+import { Head } from '@inertiajs/react';
 import { Navbar } from '@/Components/Navbar';
-import { useLibraryActions } from '@/Components/useLibraryActions';
+import { RatingModal, RatingsState } from '@/Components/RatingModal';
+import { LibraryCard } from '@/Components/LibraryCard';
+import { useState } from 'react';
 
 type Game = {
     id: number;
@@ -13,54 +12,53 @@ type Game = {
     finished: boolean;
 };
 
-function LibraryCard({ game }: { game: Game }) {
-    const { toggleLibrary, toggleFinished } = useLibraryActions(
-        game.id,
-        true,
-        game.finished,
-    );
-
-    return (
-        <article className="group overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
-            <div className="relative">
-                <Link href={`/games/${game.id}`}>
-                    <div className="aspect-[3/4] overflow-hidden bg-neutral-100 dark:bg-neutral-800">
-                        {game.thumbnail ? (
-                            <img
-                                src={game.thumbnail}
-                                alt={`${game.name} cover`}
-                                className="h-full w-full object-cover transition-transform group-hover:scale-105"
-                            />
-                        ) : (
-                            <div className="flex h-full items-end bg-gradient-to-br from-indigo-900 via-slate-800 to-neutral-950 p-4 text-lg font-semibold text-white">
-                                {game.name}
-                            </div>
-                        )}
-                    </div>
-                </Link>
-                <LibraryButton
-                    gameName={game.name}
-                    inLibrary
-                    onToggle={toggleLibrary}
-                    className="absolute right-3 top-3 z-10 h-9 w-9"
-                />
-            </div>
-            <div className="p-3">
-                <h2 className="line-clamp-2 text-sm font-semibold">
-                    {game.name}
-                </h2>
-                <div className="mt-3 flex gap-2">
-                    <FinishButton
-                        finished={game.finished}
-                        onToggle={toggleFinished}
-                    />
-                </div>
-            </div>
-        </article>
-    );
-}
-
 export default function MyGames({ games }: { games: Game[] }) {
+    const [selectedGame, setSelectedGame] = useState<Game | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    // Function to handle the API request
+    const handleSubmitRating = async (
+        gameId: number,
+        ratings: RatingsState,
+    ) => {
+        setIsSubmitting(true);
+        setError(null);
+
+        try {
+            const response = await fetch(`/my-games/${gameId}/rate`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    game_id: gameId,
+                    ...ratings,
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error(
+                    `Failed to submit rating: ${response.statusText}`,
+                );
+            }
+
+            const data = await response.json();
+            console.log('Rating saved successfully:', data);
+
+            // Optionally update your local games state here if needed
+            // setGames((prevGames) => prevGames.map(g => g.id === gameId ? { ...g, ...updatedData } : g));
+
+            // Close the modal upon success
+            setSelectedGame(null);
+        } catch (err) {
+            console.error('Error submitting rating:', err);
+            setError('Failed to submit rating. Please try again.');
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
     return (
         <>
             <Head title="My Games" />
@@ -77,8 +75,20 @@ export default function MyGames({ games }: { games: Game[] }) {
                     {games.length > 0 ? (
                         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                             {games.map((game) => (
-                                <LibraryCard key={game.id} game={game} />
+                                <LibraryCard
+                                    key={game.id}
+                                    game={game}
+                                    onOpenRatingModal={(game) =>
+                                        setSelectedGame(game)
+                                    }
+                                />
                             ))}
+                            <RatingModal
+                                game={selectedGame}
+                                onClose={() => setSelectedGame(null)}
+                                onSubmitRating={handleSubmitRating}
+                                isSubmitting={isSubmitting}
+                            />
                         </div>
                     ) : (
                         <div className="rounded-xl border border-dashed border-neutral-300 py-24 text-center text-neutral-500 dark:border-neutral-700">
