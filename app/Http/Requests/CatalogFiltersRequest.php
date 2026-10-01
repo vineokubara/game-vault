@@ -5,7 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
-class CatalogSearchRequest extends FormRequest
+class CatalogFiltersRequest extends FormRequest
 {
     /**
      * Determine whether the request may be processed.
@@ -22,6 +22,7 @@ class CatalogSearchRequest extends FormRequest
     {
         $this->merge([
             'search' => trim((string) $this->input('search', '')),
+            'categories' => (array) $this->input('categories', []),
         ]);
     }
 
@@ -34,6 +35,8 @@ class CatalogSearchRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:255'],
+            'categories' => ['nullable', 'array'],
+            'categories.*' => ['integer', 'exists:categories,id'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }

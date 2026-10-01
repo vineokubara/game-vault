@@ -4,7 +4,7 @@ use App\Models\Game;
 use App\Models\User;
 
 test('authenticated library page and completion actions work', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->user()->create();
     $game = Game::create(['name' => 'Half-Life 2']);
 
     $this->actingAs($user)
@@ -40,6 +40,14 @@ test('authenticated library page and completion actions work', function () {
         'user_id' => $user->id,
         'game_id' => $game->id,
     ]);
+});
+
+test('admin user cannot access the library page', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->get(route('my-games'))
+        ->assertForbidden();
 });
 
 test('library routes require authentication', function () {

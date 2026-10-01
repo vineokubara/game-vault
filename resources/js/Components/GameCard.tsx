@@ -15,9 +15,10 @@ export type GameCardData = {
 
 type GameCardProps = {
     game: GameCardData;
+    canAdd: boolean;
 };
 
-export function GameCard({ game }: GameCardProps) {
+export function GameCard({ game, canAdd }: GameCardProps) {
     const { toggleLibrary } = useLibraryActions(
         game.id,
         game.in_library,
@@ -40,12 +41,14 @@ export function GameCard({ game }: GameCardProps) {
                         )}
                     </div>
                 </Link>
-                <LibraryButton
-                    gameName={game.name}
-                    inLibrary={game.in_library}
-                    onToggle={toggleLibrary}
-                    className="absolute right-3 top-3 z-10 h-9 w-9"
-                />
+                {canAdd && (
+                    <LibraryButton
+                        gameName={game.name}
+                        inLibrary={game.in_library}
+                        onToggle={toggleLibrary}
+                        className="absolute right-3 top-3 z-10 h-9 w-9"
+                    />
+                )}
             </div>
 
             <div className="flex flex-1 flex-col gap-2 p-3">

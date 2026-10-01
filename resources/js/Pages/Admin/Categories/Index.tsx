@@ -11,7 +11,7 @@ type Category = {
 
 type Props = { categories: Category[] };
 
-export default function AdminCategoriesIndex({ categories }: Props) {
+export default function CategoriesIndex({ categories }: Props) {
     function removeCategory(category: Category) {
         if (window.confirm(`Delete ${category.name}?`)) {
             router.delete(`/admin/categories/${category.id}`);
@@ -25,9 +25,6 @@ export default function AdminCategoriesIndex({ categories }: Props) {
                 <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
                     <div className="mb-6 flex items-end justify-between gap-4">
                         <div>
-                            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-                                Admin
-                            </p>
                             <h1 className="mt-1 text-3xl font-bold tracking-tight">
                                 Categories
                             </h1>
@@ -36,7 +33,7 @@ export default function AdminCategoriesIndex({ categories }: Props) {
                             href="/admin/categories/create"
                             className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
                         >
-                            Add category
+                            Add Category
                         </Link>
                     </div>
                     <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">

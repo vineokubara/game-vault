@@ -23,11 +23,6 @@ export default function Dashboard({ stats, category_breakdown }: Props) {
             <Navbar>
                 <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
                     <div className="mb-8">
-                        <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-                            {auth.user.is_admin
-                                ? 'Admin overview'
-                                : 'Your library'}
-                        </p>
                         <h1 className="mt-1 text-3xl font-bold tracking-tight">
                             Dashboard
                         </h1>
