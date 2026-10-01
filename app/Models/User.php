@@ -2,13 +2,12 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
@@ -48,18 +47,13 @@ class User extends Authenticatable
     }
 
     /**
-     * @return HasManyThrough<Game, UserGame>
+     * @return BelongsToMany<Game>
      */
-    public function games(): HasManyThrough
+    public function games(): BelongsToMany
     {
-        return $this->hasManyThrough(
-            Game::class, 
-            UserGame::class, 
-            'user_id', 
-            'id', 
-            'id', 
-            'game_id'
-        );
+        return $this->belongsToMany(Game::class, 'user_game')
+            ->withPivot(['favorited', 'finished'])
+            ->withTimestamps();
     }
 
     /**

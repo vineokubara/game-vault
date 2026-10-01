@@ -4,7 +4,7 @@ use App\Models\Game;
 use App\Models\User;
 
 test('authenticated library page and completion actions work', function () {
-    $user = User::factory()->user()->create();
+    $user = User::factory()->create();
     $game = Game::create(['name' => 'Half-Life 2']);
 
     $this->actingAs($user)

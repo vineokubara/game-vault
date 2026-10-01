@@ -71,7 +71,6 @@ class Game extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_game')
-            ->using(UserGame::class)
             ->withPivot(['favorited', 'finished'])
             ->withTimestamps();
     }
