@@ -65,7 +65,13 @@ class LibraryController extends Controller
      */
     public function rate(RateRequest $request, Game $game): RedirectResponse
     {
-        app(RateService::class)->rate($request->user(), $game, $request->validated());
+        $user = $request->user();
+
+        if (!$user->games()->where('game_id', $game->id)->exists()) {
+            abort(403);
+        }
+
+        app(RateService::class)->rate($user, $game, $request->validated());
 
         return back();
     }

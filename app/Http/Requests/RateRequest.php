@@ -24,10 +24,10 @@ class RateRequest extends FormRequest
     {
         return [
             'overall' => ['required', 'integer', 'min:1', 'max:5'],
-            'gameplay' => ['nullable', 'integer', 'min:1', 'max:5'],
-            'visuals' => ['nullable', 'integer', 'min:1', 'max:5'],
-            'audio' => ['nullable', 'integer', 'min:1', 'max:5'],
-            'narrative' => ['nullable', 'integer', 'min:1', 'max:5'],
+            'gameplay' => ['filled', 'nullable', 'integer', 'min:1', 'max:5'],
+            'visuals' => ['filled', 'nullable', 'integer', 'min:1', 'max:5'],
+            'audio' => ['filled', 'nullable', 'integer', 'min:1', 'max:5'],
+            'narrative' => ['filled', 'nullable', 'integer', 'min:1', 'max:5'],
         ];
     }
 }
