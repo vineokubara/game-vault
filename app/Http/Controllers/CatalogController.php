@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CatalogFiltersRequest;
-use App\Models\Game;
 use App\Models\Category;
+use App\Models\Game;
 use App\Models\Platform;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,8 +25,7 @@ class CatalogController extends Controller
                 $categories = (array) $request->input('categories');
                 $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categories), count($categories)); // Exclude games that do not have all selected categories
             })
-            ->when($request->filled('platform'), fn ($query) => 
-                $query->whereHas('platforms', fn ($q) => $q->where('platforms.id', $request->input('platform')))
+            ->when($request->filled('platform'), fn ($query) => $query->whereHas('platforms', fn ($q) => $q->where('platforms.id', $request->input('platform')))
             )
             ->orderBy('name')
             ->paginate(18);
