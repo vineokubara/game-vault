@@ -71,11 +71,22 @@ class Game extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_game')
-            ->using(UserGame::class)
             ->withPivot(['favorited', 'finished'])
             ->withTimestamps();
     }
 
+    /**
+     * @return HasMany<UserRating>
+     */
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(UserRating::class, 'game_id')
+            ->orderBy('created_at', 'desc');
+    }
+
+    /**
+     * @return BelongsToMany<Platform, $this>
+     */
     public function platforms(): BelongsToMany
     {
         return $this->belongsToMany(Platform::class, 'platform_game');

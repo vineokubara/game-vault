@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -47,13 +47,21 @@ class User extends Authenticatable
     }
 
     /**
-     * @return BelongsToMany<Game, $this>
+     * @return BelongsToMany<Game>
      */
     public function games(): BelongsToMany
     {
         return $this->belongsToMany(Game::class, 'user_game')
-            ->using(UserGame::class)
             ->withPivot(['favorited', 'finished'])
             ->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<UserRating>
+     */
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(UserRating::class, 'user_id')
+            ->orderBy('created_at', 'desc');
     }
 }

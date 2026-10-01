@@ -4,8 +4,8 @@ use App\Models\Game;
 use App\Models\User;
 
 test('authenticated library page and completion actions work', function () {
-    $user = User::factory()->user()->create();
-    $game = Game::create(['name' => 'Half-Life 2']);
+    $user = User::factory()->create();
+    $game = Game::factory()->create();
 
     $this->actingAs($user)
         ->get(route('my-games'))
@@ -51,10 +51,73 @@ test('admin user cannot access the library page', function () {
 });
 
 test('library routes require authentication', function () {
-    $game = Game::create(['name' => 'Portal 2']);
+    $game = Game::factory()->create();
 
     $this->get(route('my-games'))->assertRedirect(route('login'));
     $this->post(route('my-games.store', $game))->assertRedirect(route('login'));
     $this->patch(route('my-games.update', $game), ['finished' => true])->assertRedirect(route('login'));
     $this->delete(route('my-games.destroy', $game))->assertRedirect(route('login'));
+    $this->post(route('my-games.rate', $game), ['gameplay' => 5, 'visuals' => 5, 'audio' => 5, 'narrative' => 5, 'overall' => 5])->assertRedirect(route('login'));
+});
+
+test('admin user cannot rate a game', function () {
+    $admin = User::factory()->admin()->create();
+    $game = Game::factory()->create();
+
+    $this->actingAs($admin)
+        ->post(route('my-games.rate', $game), ['gameplay' => 5, 'visuals' => 5, 'audio' => 5, 'narrative' => 5, 'overall' => 5])
+        ->assertForbidden();
+});
+
+test('user can rate a game', function () {
+    $user = User::factory()->create();
+    $game = Game::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('my-games.store', $game))
+        ->assertRedirect();
+
+    $this->actingAs($user)
+        ->post(route('my-games.rate', $game), ['gameplay' => 5, 'visuals' => 5, 'audio' => 5, 'narrative' => 5, 'overall' => 5])
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('user_ratings', [
+        'user_id' => $user->id,
+        'game_id' => $game->id,
+        'gameplay' => 5,
+        'visuals' => 5,
+        'audio' => 5,
+        'narrative' => 5,
+        'overall' => 5,
+    ]);
+});
+
+test('user cannot rate a game they have not added to their library', function () {
+    $user = User::factory()->create();
+    $game = Game::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('my-games.rate', $game), ['gameplay' => 5, 'visuals' => 5, 'audio' => 5, 'narrative' => 5, 'overall' => 5])
+        ->assertForbidden();
+});
+
+test('user cannot rate a game with invalid data', function () {
+    $user = User::factory()->create();
+    $game = Game::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('my-games.store', $game))
+        ->assertRedirect();
+
+    $this->actingAs($user)
+        ->post(route('my-games.rate', $game), ['gameplay' => 6, 'visuals' => 5, 'audio' => 5, 'narrative' => 5, 'overall' => 5])
+        ->assertSessionHasErrors('gameplay');
+
+    $this->actingAs($user)
+        ->post(route('my-games.rate', $game), ['gameplay' => 5, 'visuals' => 'abc', 'audio' => 5, 'narrative' => 5, 'overall' => 5])
+        ->assertSessionHasErrors('visuals');
+
+    $this->actingAs($user)
+        ->post(route('my-games.rate', $game), ['gameplay' => 5, 'visuals' => 5, 'audio' => '', 'narrative' => 5, 'overall' => 5])
+        ->assertSessionHasErrors('audio');
 });
