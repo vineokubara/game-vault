@@ -6,6 +6,7 @@ export type Game = {
     thumbnail: string | null;
     release_date: string | null;
     finished: boolean;
+    ratings: RatingsState | null;
 };
 
 export interface RatingsState {
@@ -19,6 +20,7 @@ export interface RatingsState {
 export interface RatingModalProps {
     game: Game | null;
     onClose: () => void;
+    error?: string | null;
     onSubmitRating?: (
         gameId: number,
         ratings: RatingsState,
@@ -42,9 +44,11 @@ const INITIAL_RATINGS: RatingsState = {
     narrative: null,
 };
 
+/** Render the rating editor, prefilled when the game already has a rating. */
 export function RatingModal({
     game,
     onClose,
+    error,
     onSubmitRating,
     isSubmitting,
 }: RatingModalProps) {
@@ -58,9 +62,7 @@ export function RatingModal({
     });
 
     useEffect(() => {
-        if (!game) {
-            setRatings(INITIAL_RATINGS);
-        }
+        setRatings(game?.ratings ?? INITIAL_RATINGS);
     }, [game]);
 
     if (!game) return null;
@@ -76,11 +78,13 @@ export function RatingModal({
         }));
     };
 
-    const handleSubmit = () => {
-        if (onSubmitRating) {
-            onSubmitRating(game.id, ratings);
+    const handleSubmit = async () => {
+        try {
+            await onSubmitRating?.(game.id, ratings);
+            onClose();
+        } catch {
+            return;
         }
-        onClose();
     };
 
     const isSubmitDisabled = !Object.values(ratings).some((score) => score > 0);
@@ -125,6 +129,12 @@ export function RatingModal({
                     Rate "{game.name}"
                 </h2>
 
+                {error && (
+                    <p role="alert" className="mb-4 text-sm text-red-400">
+                        {error}
+                    </p>
+                )}
+
                 {/* Rating Rows */}
                 <div
                     style={{
@@ -167,7 +177,7 @@ export function RatingModal({
                                                 : 0;
                                         const isFilled =
                                             star <=
-                                            (activeHover || currentScore);
+                                            (activeHover || currentScore || 0);
 
                                         return (
                                             <button

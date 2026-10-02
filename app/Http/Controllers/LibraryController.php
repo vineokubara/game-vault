@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\RateRequest;
 use App\Models\Game;
 use App\Services\RateService;
-use App\Http\Requests\RateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -17,14 +17,22 @@ class LibraryController extends Controller
      */
     public function index(Request $request): Response
     {
-        $games = $request->user()->games()->with('developer')->orderBy('name')->get()->map(fn (Game $game): array => [
-            'id' => $game->id,
-            'name' => $game->name,
-            'thumbnail' => $game->thumbnail_url,
-            'release_date' => $game->release_date?->format('Y-m-d'),
-            'developer' => $game->developer?->only(['id', 'name']),
-            'finished' => (bool) $game->pivot->finished,
-        ]);
+        $games = $request->user()->games()
+            ->with([
+                'developer',
+                'ratings' => fn ($query) => $query->where('user_id', $request->user()->id),
+            ])
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Game $game): array => [
+                'id' => $game->id,
+                'name' => $game->name,
+                'thumbnail' => $game->thumbnail_url,
+                'release_date' => $game->release_date?->format('Y-m-d'),
+                'developer' => $game->developer?->only(['id', 'name']),
+                'finished' => (bool) $game->pivot->finished,
+                'ratings' => $game->ratings->first()?->only(['overall', 'gameplay', 'visuals', 'audio', 'narrative']),
+            ]);
 
         return Inertia::render('MyGames', ['games' => $games]);
     }
@@ -67,7 +75,7 @@ class LibraryController extends Controller
     {
         $user = $request->user();
 
-        if (!$user->games()->where('game_id', $game->id)->exists()) {
+        if (! $user->games()->where('game_id', $game->id)->exists()) {
             abort(403);
         }
 

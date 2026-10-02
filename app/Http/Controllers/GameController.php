@@ -16,6 +16,9 @@ class GameController extends Controller
     {
         $game->load(['developer', 'categories', 'media']);
         $libraryGame = $request->user()?->games()->whereKey($game->id)->first();
+        $rating = $libraryGame
+            ? $request->user()?->ratings()->where('game_id', $game->id)->first()
+            : null;
 
         return Inertia::render('GameShow', [
             'game' => [
@@ -27,6 +30,7 @@ class GameController extends Controller
                 'developer' => $game->developer?->only(['id', 'name']),
                 'categories' => $game->categories->map->only(['id', 'name', 'color'])->values(),
                 'media' => $game->media->map->only(['id', 'url', 'type'])->values(),
+                'ratings' => $rating?->only(['overall', 'gameplay', 'visuals', 'audio', 'narrative']),
             ],
             'inLibrary' => $libraryGame !== null,
             'finished' => (bool) $libraryGame?->pivot?->finished,

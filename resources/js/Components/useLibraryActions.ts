@@ -1,11 +1,11 @@
 import { router } from '@inertiajs/react';
 
 /**
- * Provides actions for adding, removing, and finishing a library game.
+ * Provides actions for adding, removing, and marking a library game finished.
  *
  * @param gameId The game identifier.
  * @param inLibrary Whether the game is currently in the user's library.
- * @param finished Whether the game is currently marked finished.
+ * @param finished Whether the game has already been marked finished.
  */
 export function useLibraryActions(
     gameId: number,
@@ -20,13 +20,17 @@ export function useLibraryActions(
         }
     }
 
-    function toggleFinished() {
+    function markFinished() {
+        if (finished) {
+            return;
+        }
+
         router.patch(
             `/my-games/${gameId}`,
-            { finished: !finished },
+            { finished: true },
             { preserveScroll: true },
         );
     }
 
-    return { toggleLibrary, toggleFinished };
+    return { toggleLibrary, markFinished };
 }
