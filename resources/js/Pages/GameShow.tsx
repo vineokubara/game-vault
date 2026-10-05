@@ -6,31 +6,16 @@ import { getContrastTextColor } from '@/Components/getContrastTextColor';
 import { LibraryButton } from '@/Components/LibraryButton';
 import { Navbar } from '@/Components/Navbar';
 import { RateButton } from '@/Components/RateButton';
-import {
-    RatingModal,
-    type Game as RatingGame,
-    type RatingsState,
-} from '@/Components/RatingModal';
+import { RatingModal } from '@/Components/RatingModal';
 import { useLibraryActions } from '@/Components/useLibraryActions';
-
-type Props = {
-    game: {
-        id: number;
-        name: string;
-        thumbnail: string | null;
-        description: string | null;
-        release_date: string | null;
-        developer: { id: number; name: string } | null;
-        categories: { id: number; name: string; color: string | null }[];
-        media: { id: number; url: string; type: string }[];
-        ratings: RatingsState | null;
-    };
-    inLibrary: boolean;
-    finished: boolean;
-};
+import type { GameRating, GameShowPageProps, LibraryGame } from '@/types/game';
 
 /** Render game details with library completion and rating actions. */
-export default function GameShow({ game, inLibrary, finished }: Props) {
+export default function GameShow({
+    game,
+    inLibrary,
+    finished,
+}: GameShowPageProps) {
     const { auth } = usePage().props as {
         auth: { user: { is_admin?: boolean } | null };
     };
@@ -47,7 +32,7 @@ export default function GameShow({ game, inLibrary, finished }: Props) {
     const [isRatingOpen, setIsRatingOpen] = useState(false);
     const [isSubmittingRating, setIsSubmittingRating] = useState(false);
     const [ratingError, setRatingError] = useState<string | null>(null);
-    const ratingGame: RatingGame = {
+    const ratingGame: LibraryGame = {
         id: game.id,
         name: game.name,
         thumbnail: game.thumbnail,
@@ -56,10 +41,7 @@ export default function GameShow({ game, inLibrary, finished }: Props) {
         ratings: game.ratings,
     };
 
-    function submitRating(
-        gameId: number,
-        ratings: RatingsState,
-    ): Promise<void> {
+    function submitRating(gameId: number, ratings: GameRating): Promise<void> {
         setIsSubmittingRating(true);
         setRatingError(null);
 

@@ -1,34 +1,18 @@
 import React, { useState, useEffect } from 'react';
-
-export type Game = {
-    id: number;
-    name: string;
-    thumbnail: string | null;
-    release_date: string | null;
-    finished: boolean;
-    ratings: RatingsState | null;
-};
-
-export interface RatingsState {
-    overall: number | null;
-    visuals: number | null;
-    audio: number | null;
-    narrative: number | null;
-    gameplay: number | null;
-}
+import type { GameRating, LibraryGame } from '@/types/game';
 
 export interface RatingModalProps {
-    game: Game | null;
+    game: LibraryGame | null;
     onClose: () => void;
     error?: string | null;
     onSubmitRating?: (
         gameId: number,
-        ratings: RatingsState,
+        ratings: GameRating,
     ) => Promise<void> | void;
     isSubmitting?: boolean;
 }
 
-const CATEGORIES: { key: keyof RatingsState; label: string }[] = [
+const CATEGORIES: { key: keyof GameRating; label: string }[] = [
     { key: 'overall', label: 'Overall' },
     { key: 'gameplay', label: 'Gameplay' },
     { key: 'visuals', label: 'Visuals' },
@@ -36,7 +20,7 @@ const CATEGORIES: { key: keyof RatingsState; label: string }[] = [
     { key: 'narrative', label: 'Narrative' },
 ];
 
-const INITIAL_RATINGS: RatingsState = {
+const INITIAL_RATINGS: GameRating = {
     overall: 0,
     gameplay: null,
     visuals: null,
@@ -52,9 +36,9 @@ export function RatingModal({
     onSubmitRating,
     isSubmitting,
 }: RatingModalProps) {
-    const [ratings, setRatings] = useState<RatingsState>(INITIAL_RATINGS);
+    const [ratings, setRatings] = useState<GameRating>(INITIAL_RATINGS);
     const [hoveredStar, setHoveredStar] = useState<{
-        category: keyof RatingsState | null;
+        category: keyof GameRating | null;
         star: number;
     }>({
         category: null,
@@ -68,10 +52,7 @@ export function RatingModal({
     if (!game) return null;
 
     // Toggle category rating: reset to 0 if clicking the currently active star rating
-    const handleRateCategory = (
-        category: keyof RatingsState,
-        score: number,
-    ) => {
+    const handleRateCategory = (category: keyof GameRating, score: number) => {
         setRatings((prev) => ({
             ...prev,
             [category]: prev[category] === score ? 0 : score,
@@ -87,7 +68,9 @@ export function RatingModal({
         }
     };
 
-    const isSubmitDisabled = !Object.values(ratings).some((score) => score > 0);
+    const isSubmitDisabled = !Object.values(ratings).some(
+        (score) => score !== null && score > 0,
+    );
 
     return (
         <div

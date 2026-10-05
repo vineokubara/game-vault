@@ -2,11 +2,11 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEvent } from 'react';
 
 import { Navbar } from '@/Components/Navbar';
+import type { AdminCategoryEditPageProps } from '@/types/admin';
 
-type Category = { id: number; name: string; color: string | null } | null;
-type Props = { category: Category };
-
-export default function AdminCategoryEdit({ category }: Props) {
+export default function AdminCategoryEdit({
+    category,
+}: AdminCategoryEditPageProps) {
     const form = useForm({
         name: category?.name ?? '',
         color: category?.color ?? '#6366f1',

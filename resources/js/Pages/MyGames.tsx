@@ -1,23 +1,17 @@
 import { Head, router } from '@inertiajs/react';
 import { Navbar } from '@/Components/Navbar';
-import {
-    RatingModal,
-    type Game,
-    type RatingsState,
-} from '@/Components/RatingModal';
+import { RatingModal } from '@/Components/RatingModal';
 import { LibraryCard } from '@/Components/LibraryCard';
 import { useState } from 'react';
+import type { GameRating, LibraryGame, MyGamesPageProps } from '@/types/game';
 
 /** Render the user's library and let them create or update game ratings. */
-export default function MyGames({ games }: { games: Game[] }) {
-    const [selectedGame, setSelectedGame] = useState<Game | null>(null);
+export default function MyGames({ games }: MyGamesPageProps) {
+    const [selectedGame, setSelectedGame] = useState<LibraryGame | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const handleSubmitRating = async (
-        gameId: number,
-        ratings: RatingsState,
-    ) => {
+    const handleSubmitRating = async (gameId: number, ratings: GameRating) => {
         setIsSubmitting(true);
         setError(null);
 

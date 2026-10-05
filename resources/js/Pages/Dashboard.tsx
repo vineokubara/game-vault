@@ -1,16 +1,11 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Navbar } from '@/Components/Navbar';
+import type { DashboardPageProps } from '@/types/dashboard';
 
-type Props = {
-    stats: {
-        total_games: number;
-        finished_games: number;
-        categories_count: number;
-    };
-    category_breakdown: { name: string; count: number; color: string | null }[];
-};
-
-export default function Dashboard({ stats, category_breakdown }: Props) {
+export default function Dashboard({
+    stats,
+    category_breakdown,
+}: DashboardPageProps) {
     const { auth } = usePage().props as {
         auth: { user: { is_admin?: boolean } };
     };

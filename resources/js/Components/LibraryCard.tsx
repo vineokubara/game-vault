@@ -3,15 +3,15 @@ import { useLibraryActions } from '@/Components/useLibraryActions';
 import { FinishButton } from '@/Components/FinishButton';
 import { LibraryButton } from '@/Components/LibraryButton';
 import { RateButton } from '@/Components/RateButton';
-import type { Game } from '@/Components/RatingModal';
+import type { LibraryGame } from '@/types/game';
 
 /** Render a library game with its saved rating and available actions. */
 export function LibraryCard({
     game,
     onOpenRatingModal,
 }: {
-    game: Game;
-    onOpenRatingModal: (game: Game) => void;
+    game: LibraryGame;
+    onOpenRatingModal: (game: LibraryGame) => void;
 }) {
     const { toggleLibrary, markFinished } = useLibraryActions(
         game.id,
