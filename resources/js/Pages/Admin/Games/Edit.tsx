@@ -2,26 +2,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEvent, useEffect, useState } from 'react';
 import { getContrastTextColor } from '@/Components/getContrastTextColor';
 import { Navbar } from '@/Components/Navbar';
-
-type Game = {
-    id: number;
-    name: string;
-    description: string | null;
-    release_date: string | null;
-    thumbnail: string | null;
-    developer: string | null;
-    category_ids: number[];
-    platform_ids: number[];
-} | null;
-
-type Category = { id: number; name: string; color: string | null };
-
-type Props = {
-    game: Game;
-    allCategories: Category[];
-    allDevelopers: string[];
-    allPlatforms: { id: number; name: string }[];
-};
+import type { AdminGameEditPageProps } from '@/types/admin';
 
 const allowedThumbnailExtensions = ['jpg', 'jpeg', 'png', 'webp'];
 
@@ -29,7 +10,7 @@ export default function AdminGameEdit({
     game,
     allCategories,
     allPlatforms,
-}: Props) {
+}: AdminGameEditPageProps) {
     const form = useForm({
         name: game?.name ?? '',
         description: game?.description ?? '',

@@ -1,39 +1,78 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 
 import { FinishButton } from '@/Components/FinishButton';
 import { getContrastTextColor } from '@/Components/getContrastTextColor';
 import { LibraryButton } from '@/Components/LibraryButton';
 import { Navbar } from '@/Components/Navbar';
+import { RateButton } from '@/Components/RateButton';
+import { RatingModal } from '@/Components/RatingModal';
 import { useLibraryActions } from '@/Components/useLibraryActions';
+import type { GameRating, GameShowPageProps, LibraryGame } from '@/types/game';
 
-type Props = {
-    game: {
-        id: number;
-        name: string;
-        thumbnail: string | null;
-        description: string | null;
-        release_date: string | null;
-        developer: { id: number; name: string } | null;
-        categories: { id: number; name: string; color: string | null }[];
-        media: { id: number; url: string; type: string }[];
-    };
-    inLibrary: boolean;
-    finished: boolean;
-};
-
-export default function GameShow({ game, inLibrary, finished }: Props) {
+/** Render game details with library completion and rating actions. */
+export default function GameShow({
+    game,
+    inLibrary,
+    finished,
+}: GameShowPageProps) {
     const { auth } = usePage().props as {
-        auth: { user: object | null };
+        auth: { user: { is_admin?: boolean } | null };
     };
     const formattedReleaseDate = game.release_date
         ?.split('-')
         .reverse()
         .join('/');
-    const { toggleLibrary, toggleFinished } = useLibraryActions(
+    const { toggleLibrary, markFinished } = useLibraryActions(
         game.id,
         inLibrary,
         finished,
     );
+
+    const [isRatingOpen, setIsRatingOpen] = useState(false);
+    const [isSubmittingRating, setIsSubmittingRating] = useState(false);
+    const [ratingError, setRatingError] = useState<string | null>(null);
+    const ratingGame: LibraryGame = {
+        id: game.id,
+        name: game.name,
+        thumbnail: game.thumbnail,
+        release_date: game.release_date,
+        finished,
+        ratings: game.ratings,
+    };
+
+    function submitRating(gameId: number, ratings: GameRating): Promise<void> {
+        setIsSubmittingRating(true);
+        setRatingError(null);
+
+        return new Promise((resolve, reject) => {
+            router.post(
+                `/my-games/${gameId}/rate`,
+                {
+                    overall: ratings.overall,
+                    gameplay: ratings.gameplay,
+                    visuals: ratings.visuals,
+                    audio: ratings.audio,
+                    narrative: ratings.narrative,
+                },
+                {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        setRatingError(null);
+                        resolve();
+                    },
+                    onError: () => {
+                        setRatingError(
+                            'Failed to save your rating. Please try again.',
+                        );
+                        reject(new Error('Rating submission failed.'));
+                    },
+                    onFinish: () => setIsSubmittingRating(false),
+                },
+            );
+        });
+    }
+
     return (
         <>
             <Head title={game.name} />
@@ -114,10 +153,24 @@ export default function GameShow({ game, inLibrary, finished }: Props) {
                             {auth.user && (
                                 <div className="flex flex-wrap gap-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
                                     {inLibrary && (
-                                        <FinishButton
-                                            finished={finished}
-                                            onToggle={toggleFinished}
-                                        />
+                                        <>
+                                            <FinishButton
+                                                gameName={game.name}
+                                                finished={finished}
+                                                onFinish={markFinished}
+                                            />
+                                            {!auth.user?.is_admin && (
+                                                <RateButton
+                                                    gameName={game.name}
+                                                    rated={
+                                                        game.ratings !== null
+                                                    }
+                                                    onOpenRatingModal={() =>
+                                                        setIsRatingOpen(true)
+                                                    }
+                                                />
+                                            )}
+                                        </>
                                     )}
                                 </div>
                             )}
@@ -145,6 +198,13 @@ export default function GameShow({ game, inLibrary, finished }: Props) {
                         </section>
                     )}
                 </main>
+                <RatingModal
+                    game={isRatingOpen ? ratingGame : null}
+                    onClose={() => setIsRatingOpen(false)}
+                    error={ratingError}
+                    onSubmitRating={submitRating}
+                    isSubmitting={isSubmittingRating}
+                />
             </Navbar>
         </>
     );

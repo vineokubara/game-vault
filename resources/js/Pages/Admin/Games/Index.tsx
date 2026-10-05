@@ -1,26 +1,13 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { Navbar } from '@/Components/Navbar';
+import type { AdminGamesIndexPageProps } from '@/types/admin';
 
-type Game = {
-    id: number;
-    name: string;
-    thumbnail: string | null;
-    categories: { name: string; color: string | null }[];
-};
-type Props = {
-    games: Game[];
-    meta: {
-        current_page: number;
-        last_page: number;
-        total: number;
-        from: number;
-        to: number;
-    };
-    filters: { search: string };
-};
-
-export default function AdminGamesIndex({ games, meta, filters }: Props) {
+export default function AdminGamesIndex({
+    games,
+    meta,
+    filters,
+}: AdminGamesIndexPageProps) {
     const [search, setSearch] = useState(filters.search);
     function submitSearch(value: string) {
         setSearch(value);

@@ -2,19 +2,10 @@ import { Link } from '@inertiajs/react';
 
 import { LibraryButton } from '@/Components/LibraryButton';
 import { useLibraryActions } from '@/Components/useLibraryActions';
-
-export type GameCardData = {
-    id: number;
-    name: string;
-    thumbnail: string | null;
-    release_date: string | null;
-    developer: { id: number; name: string } | null;
-    in_library: boolean;
-    finished: boolean;
-};
+import type { CatalogGame } from '@/types/game';
 
 type GameCardProps = {
-    game: GameCardData;
+    game: CatalogGame;
     canAdd: boolean;
 };
 

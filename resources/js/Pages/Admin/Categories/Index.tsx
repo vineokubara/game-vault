@@ -1,18 +1,15 @@
 import { Head, Link, router } from '@inertiajs/react';
 
 import { Navbar } from '@/Components/Navbar';
+import type {
+    AdminCategoriesIndexPageProps,
+    AdminCategoryListItem,
+} from '@/types/admin';
 
-type Category = {
-    id: number;
-    name: string;
-    color: string | null;
-    games_count: number;
-};
-
-type Props = { categories: Category[] };
-
-export default function CategoriesIndex({ categories }: Props) {
-    function removeCategory(category: Category) {
+export default function CategoriesIndex({
+    categories,
+}: AdminCategoriesIndexPageProps) {
+    function removeCategory(category: AdminCategoryListItem) {
         if (window.confirm(`Delete ${category.name}?`)) {
             router.delete(`/admin/categories/${category.id}`);
         }

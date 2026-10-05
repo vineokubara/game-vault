@@ -3,23 +3,17 @@ import { useLibraryActions } from '@/Components/useLibraryActions';
 import { FinishButton } from '@/Components/FinishButton';
 import { LibraryButton } from '@/Components/LibraryButton';
 import { RateButton } from '@/Components/RateButton';
+import type { LibraryGame } from '@/types/game';
 
-type Game = {
-    id: number;
-    name: string;
-    thumbnail: string | null;
-    release_date: string | null;
-    finished: boolean;
-};
-
+/** Render a library game with its saved rating and available actions. */
 export function LibraryCard({
     game,
     onOpenRatingModal,
 }: {
-    game: Game;
-    onOpenRatingModal: (game: Game) => void;
+    game: LibraryGame;
+    onOpenRatingModal: (game: LibraryGame) => void;
 }) {
-    const { toggleLibrary, toggleFinished } = useLibraryActions(
+    const { toggleLibrary, markFinished } = useLibraryActions(
         game.id,
         true,
         game.finished,
@@ -54,14 +48,19 @@ export function LibraryCard({
                 <h2 className="line-clamp-2 text-sm font-semibold">
                     {game.name}
                 </h2>
-                <div className="mt-3 flex gap-12">
+                <div className="mt-3 flex flex-nowrap items-center gap-2">
                     <FinishButton
+                        gameName={game.name}
                         finished={game.finished}
-                        onToggle={toggleFinished}
+                        onFinish={markFinished}
+                        className="min-w-0 flex-1"
                     />
 
                     <RateButton
+                        gameName={game.name}
+                        rated={game.ratings !== null}
                         onOpenRatingModal={() => onOpenRatingModal(game)}
+                        className="min-w-0 flex-1"
                     />
                 </div>
             </div>

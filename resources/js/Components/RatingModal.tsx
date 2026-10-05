@@ -1,32 +1,18 @@
 import React, { useState, useEffect } from 'react';
-
-export type Game = {
-    id: number;
-    name: string;
-    thumbnail: string | null;
-    release_date: string | null;
-    finished: boolean;
-};
-
-export interface RatingsState {
-    overall: number | null;
-    visuals: number | null;
-    audio: number | null;
-    narrative: number | null;
-    gameplay: number | null;
-}
+import type { GameRating, LibraryGame } from '@/types/game';
 
 export interface RatingModalProps {
-    game: Game | null;
+    game: LibraryGame | null;
     onClose: () => void;
+    error?: string | null;
     onSubmitRating?: (
         gameId: number,
-        ratings: RatingsState,
+        ratings: GameRating,
     ) => Promise<void> | void;
     isSubmitting?: boolean;
 }
 
-const CATEGORIES: { key: keyof RatingsState; label: string }[] = [
+const CATEGORIES: { key: keyof GameRating; label: string }[] = [
     { key: 'overall', label: 'Overall' },
     { key: 'gameplay', label: 'Gameplay' },
     { key: 'visuals', label: 'Visuals' },
@@ -34,7 +20,7 @@ const CATEGORIES: { key: keyof RatingsState; label: string }[] = [
     { key: 'narrative', label: 'Narrative' },
 ];
 
-const INITIAL_RATINGS: RatingsState = {
+const INITIAL_RATINGS: GameRating = {
     overall: 0,
     gameplay: null,
     visuals: null,
@@ -42,15 +28,17 @@ const INITIAL_RATINGS: RatingsState = {
     narrative: null,
 };
 
+/** Render the rating editor, prefilled when the game already has a rating. */
 export function RatingModal({
     game,
     onClose,
+    error,
     onSubmitRating,
     isSubmitting,
 }: RatingModalProps) {
-    const [ratings, setRatings] = useState<RatingsState>(INITIAL_RATINGS);
+    const [ratings, setRatings] = useState<GameRating>(INITIAL_RATINGS);
     const [hoveredStar, setHoveredStar] = useState<{
-        category: keyof RatingsState | null;
+        category: keyof GameRating | null;
         star: number;
     }>({
         category: null,
@@ -58,32 +46,31 @@ export function RatingModal({
     });
 
     useEffect(() => {
-        if (!game) {
-            setRatings(INITIAL_RATINGS);
-        }
+        setRatings(game?.ratings ?? INITIAL_RATINGS);
     }, [game]);
 
     if (!game) return null;
 
     // Toggle category rating: reset to 0 if clicking the currently active star rating
-    const handleRateCategory = (
-        category: keyof RatingsState,
-        score: number,
-    ) => {
+    const handleRateCategory = (category: keyof GameRating, score: number) => {
         setRatings((prev) => ({
             ...prev,
             [category]: prev[category] === score ? 0 : score,
         }));
     };
 
-    const handleSubmit = () => {
-        if (onSubmitRating) {
-            onSubmitRating(game.id, ratings);
+    const handleSubmit = async () => {
+        try {
+            await onSubmitRating?.(game.id, ratings);
+            onClose();
+        } catch {
+            return;
         }
-        onClose();
     };
 
-    const isSubmitDisabled = !Object.values(ratings).some((score) => score > 0);
+    const isSubmitDisabled = !Object.values(ratings).some(
+        (score) => score !== null && score > 0,
+    );
 
     return (
         <div
@@ -124,6 +111,12 @@ export function RatingModal({
                 >
                     Rate "{game.name}"
                 </h2>
+
+                {error && (
+                    <p role="alert" className="mb-4 text-sm text-red-400">
+                        {error}
+                    </p>
+                )}
 
                 {/* Rating Rows */}
                 <div
@@ -167,7 +160,7 @@ export function RatingModal({
                                                 : 0;
                                         const isFilled =
                                             star <=
-                                            (activeHover || currentScore);
+                                            (activeHover || currentScore || 0);
 
                                         return (
                                             <button

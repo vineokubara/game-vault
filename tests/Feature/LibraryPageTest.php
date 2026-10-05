@@ -101,6 +101,40 @@ test('user cannot rate a game they have not added to their library', function ()
         ->assertForbidden();
 });
 
+test('library shows the current user ratings for each game', function () {
+    $user = User::factory()->create();
+    $ratedGame = Game::factory()->create(['name' => 'Rated Game']);
+    $unratedGame = Game::factory()->create(['name' => 'Unrated Game']);
+
+    foreach ([$ratedGame, $unratedGame] as $game) {
+        $this->actingAs($user)
+            ->post(route('my-games.store', $game))
+            ->assertRedirect();
+    }
+
+    $this->actingAs($user)
+        ->post(route('my-games.rate', $ratedGame), [
+            'overall' => 4,
+            'gameplay' => 5,
+            'visuals' => 4,
+            'audio' => 3,
+            'narrative' => 2,
+        ])
+        ->assertRedirect();
+
+    $this->actingAs($user)
+        ->get(route('my-games'))
+        ->assertInertia(fn ($page) => $page
+            ->where('games.0.name', 'Rated Game')
+            ->where('games.0.ratings.overall', 4)
+            ->where('games.0.ratings.gameplay', 5)
+            ->where('games.0.ratings.visuals', 4)
+            ->where('games.0.ratings.audio', 3)
+            ->where('games.0.ratings.narrative', 2)
+            ->where('games.1.name', 'Unrated Game')
+            ->where('games.1.ratings', null));
+});
+
 test('user cannot rate a game with invalid data', function () {
     $user = User::factory()->create();
     $game = Game::factory()->create();

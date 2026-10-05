@@ -1,62 +1,46 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { Navbar } from '@/Components/Navbar';
-import { RatingModal, RatingsState } from '@/Components/RatingModal';
+import { RatingModal } from '@/Components/RatingModal';
 import { LibraryCard } from '@/Components/LibraryCard';
 import { useState } from 'react';
+import type { GameRating, LibraryGame, MyGamesPageProps } from '@/types/game';
 
-type Game = {
-    id: number;
-    name: string;
-    thumbnail: string | null;
-    release_date: string | null;
-    finished: boolean;
-};
-
-export default function MyGames({ games }: { games: Game[] }) {
-    const [selectedGame, setSelectedGame] = useState<Game | null>(null);
+/** Render the user's library and let them create or update game ratings. */
+export default function MyGames({ games }: MyGamesPageProps) {
+    const [selectedGame, setSelectedGame] = useState<LibraryGame | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // Function to handle the API request
-    const handleSubmitRating = async (
-        gameId: number,
-        ratings: RatingsState,
-    ) => {
+    const handleSubmitRating = async (gameId: number, ratings: GameRating) => {
         setIsSubmitting(true);
         setError(null);
 
-        try {
-            const response = await fetch(`/my-games/${gameId}/rate`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
+        await new Promise<void>((resolve, reject) => {
+            router.post(
+                `/my-games/${gameId}/rate`,
+                {
+                    overall: ratings.overall,
+                    gameplay: ratings.gameplay,
+                    visuals: ratings.visuals,
+                    audio: ratings.audio,
+                    narrative: ratings.narrative,
                 },
-                body: JSON.stringify({
-                    game_id: gameId,
-                    ...ratings,
-                }),
-            });
-
-            if (!response.ok) {
-                throw new Error(
-                    `Failed to submit rating: ${response.statusText}`,
-                );
-            }
-
-            const data = await response.json();
-            console.log('Rating saved successfully:', data);
-
-            // Optionally update your local games state here if needed
-            // setGames((prevGames) => prevGames.map(g => g.id === gameId ? { ...g, ...updatedData } : g));
-
-            // Close the modal upon success
-            setSelectedGame(null);
-        } catch (err) {
-            console.error('Error submitting rating:', err);
-            setError('Failed to submit rating. Please try again.');
-        } finally {
-            setIsSubmitting(false);
-        }
+                {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        setError(null);
+                        resolve();
+                    },
+                    onError: () => {
+                        setError(
+                            'Failed to save your rating. Please try again.',
+                        );
+                        reject(new Error('Rating submission failed.'));
+                    },
+                    onFinish: () => setIsSubmitting(false),
+                },
+            );
+        });
     };
 
     return (
@@ -86,6 +70,7 @@ export default function MyGames({ games }: { games: Game[] }) {
                             <RatingModal
                                 game={selectedGame}
                                 onClose={() => setSelectedGame(null)}
+                                error={error}
                                 onSubmitRating={handleSubmitRating}
                                 isSubmitting={isSubmitting}
                             />

@@ -4,11 +4,21 @@ import type { PropsWithChildren, ReactNode } from 'react';
 type Props = PropsWithChildren<{ header?: ReactNode }>;
 
 type AuthProps = {
-    auth: { user: { name: string; email: string; is_admin?: boolean } | null };
+    auth: {
+        user: {
+            name: string;
+            email: string;
+            avatar_url?: string | null;
+            is_admin?: boolean;
+        } | null;
+    };
 };
 
+/** Render the shared navigation with active-route styling. */
 export function Navbar({ children, header }: Props) {
     const { auth } = usePage().props as AuthProps;
+    const { url } = usePage();
+    const currentPath = url.split('?')[0];
     const [firstName] = auth.user?.name.trim().split(/\s+/) ?? ['U'];
     const avatarInitial = firstName.charAt(0).toUpperCase() || 'U';
     const avatarSource = auth.user?.avatar_url ?? null;
@@ -29,14 +39,22 @@ export function Navbar({ children, header }: Props) {
                     <nav className="hidden items-center gap-1 md:flex">
                         <Link
                             href="/catalog"
-                            className="rounded-md px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                            aria-current={
+                                currentPath === '/catalog' ? 'page' : undefined
+                            }
+                            className={`rounded-md px-3 py-2 text-sm font-medium ${currentPath === '/catalog' ? 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 dark:bg-indigo-500 dark:text-white dark:hover:bg-indigo-400' : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800'}`}
                         >
                             Catalog
                         </Link>
                         {!auth.user?.is_admin && (
                             <Link
                                 href="/my-games"
-                                className="rounded-md px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                                aria-current={
+                                    currentPath.startsWith('/my-games')
+                                        ? 'page'
+                                        : undefined
+                                }
+                                className={`rounded-md px-3 py-2 text-sm font-medium ${currentPath.startsWith('/my-games') ? 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 dark:bg-indigo-500 dark:text-white dark:hover:bg-indigo-400' : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800'}`}
                             >
                                 My Games
                             </Link>
@@ -44,7 +62,12 @@ export function Navbar({ children, header }: Props) {
                         {auth.user && (
                             <Link
                                 href="/dashboard"
-                                className="rounded-md px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                                aria-current={
+                                    currentPath === '/dashboard'
+                                        ? 'page'
+                                        : undefined
+                                }
+                                className={`rounded-md px-3 py-2 text-sm font-medium ${currentPath === '/dashboard' ? 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 dark:bg-indigo-500 dark:text-white dark:hover:bg-indigo-400' : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800'}`}
                             >
                                 Dashboard
                             </Link>
@@ -54,7 +77,12 @@ export function Navbar({ children, header }: Props) {
                                 <button
                                     type="button"
                                     aria-haspopup="true"
-                                    className="rounded-md px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                                    aria-current={
+                                        currentPath.startsWith('/admin')
+                                            ? 'page'
+                                            : undefined
+                                    }
+                                    className={`rounded-md px-3 py-2 text-sm font-medium ${currentPath.startsWith('/admin') ? 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 dark:bg-indigo-500 dark:text-white dark:hover:bg-indigo-400' : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800'}`}
                                 >
                                     Manage
                                 </button>
@@ -62,13 +90,27 @@ export function Navbar({ children, header }: Props) {
                                     <div className="w-44 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
                                         <Link
                                             href="/admin/games"
-                                            className="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                                            aria-current={
+                                                currentPath.startsWith(
+                                                    '/admin/games',
+                                                )
+                                                    ? 'page'
+                                                    : undefined
+                                            }
+                                            className={`block px-4 py-2 text-sm ${currentPath.startsWith('/admin/games') ? 'bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:text-white dark:hover:bg-indigo-400' : 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'}`}
                                         >
                                             Games
                                         </Link>
                                         <Link
                                             href="/admin/categories"
-                                            className="block px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                                            aria-current={
+                                                currentPath.startsWith(
+                                                    '/admin/categories',
+                                                )
+                                                    ? 'page'
+                                                    : undefined
+                                            }
+                                            className={`block px-4 py-2 text-sm ${currentPath.startsWith('/admin/categories') ? 'bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:text-white dark:hover:bg-indigo-400' : 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'}`}
                                         >
                                             Categories
                                         </Link>

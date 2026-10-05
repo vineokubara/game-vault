@@ -1,47 +1,9 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
-import { GameCard, type GameCardData } from '@/Components/GameCard';
+import { GameCard } from '@/Components/GameCard';
 import { Navbar } from '@/Components/Navbar';
-
-type Game = {
-    id: number;
-    name: string;
-    thumbnail: string | null;
-    release_date: string | null;
-    developer: { id: number; name: string } | null;
-    in_library: boolean;
-    finished: boolean;
-};
-
-type Category = {
-    id: number;
-    name: string;
-    color: string | null;
-};
-
-type Platform = {
-    id: number;
-    name: string;
-};
-
-type Props = {
-    games: Game[];
-    allCategories: Category[];
-    allPlatforms: Platform[];
-    meta: {
-        current_page: number;
-        last_page: number;
-        total: number;
-        from: number;
-        to: number;
-    };
-    filters: {
-        search: string;
-        categories: (number | string)[];
-        platform: number | string | '';
-    };
-};
+import type { CatalogPageProps } from '@/types/catalog';
 
 const filterSearchInputClass =
     'w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none placeholder:text-neutral-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-neutral-700 dark:bg-neutral-900 dark:placeholder:text-neutral-500';
@@ -56,7 +18,7 @@ export default function Catalog({
     allPlatforms,
     meta,
     filters,
-}: Props) {
+}: CatalogPageProps) {
     const { auth } = usePage().props as {
         auth: { user: { is_admin?: boolean } | null };
     };
@@ -403,14 +365,11 @@ export default function Catalog({
                                 {games.map((game) => (
                                     <GameCard
                                         key={game.id}
-                                        game={
-                                            {
-                                                ...game,
-                                                in_library:
-                                                    !!auth.user &&
-                                                    game.in_library,
-                                            } as GameCardData
-                                        }
+                                        game={{
+                                            ...game,
+                                            in_library:
+                                                !!auth.user && game.in_library,
+                                        }}
                                         canAdd={!auth.user?.is_admin}
                                     />
                                 ))}

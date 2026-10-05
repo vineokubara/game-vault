@@ -1,20 +1,6 @@
 import React from 'react';
 import { Head } from '@inertiajs/react';
-
-interface User {
-    id: number;
-    name: string;
-    email: string;
-}
-
-interface AuthProps {
-    user: User | null;
-}
-
-interface SplashPageProps {
-    auth?: AuthProps;
-    appName?: string;
-}
+import type { WelcomePageProps } from '@/types/welcome';
 
 const FEATURES = [
     {
@@ -40,7 +26,7 @@ const FEATURES = [
 export default function WelcomePage({
     auth = { user: null },
     appName = 'GAMEVAULT',
-}: SplashPageProps) {
+}: WelcomePageProps) {
     return (
         <>
             <Head title="Welcome" />
