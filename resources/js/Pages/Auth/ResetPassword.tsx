@@ -89,8 +89,8 @@ export default function ResetPassword({
                     />
                 </div>
 
-                <div className="mt-4 flex items-center justify-end">
-                    <PrimaryButton className="ms-4" disabled={processing}>
+                <div className="mt-4 flex justify-center">
+                    <PrimaryButton disabled={processing}>
                         Reset Password
                     </PrimaryButton>
                 </div>
