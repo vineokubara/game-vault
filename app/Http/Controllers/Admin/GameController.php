@@ -38,10 +38,10 @@ class GameController extends Controller
     public function create(): Response
     {
         return Inertia::render('Admin/Games/Edit', [
-            'game' => null, 
-            'allCategories' => Category::orderBy('name')->get(['id', 'name', 'color']), 
+            'game' => null,
+            'allCategories' => Category::orderBy('name')->get(['id', 'name', 'color']),
             'allDevelopers' => Developer::orderBy('name')->pluck('name'),
-            'allPlatforms' => Platform::orderBy('name')->pluck('name'),
+            'allPlatforms' => Platform::orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -52,16 +52,16 @@ class GameController extends Controller
 
         return Inertia::render('Admin/Games/Edit', [
             'game' => [
-                'id' => $game->id, 
-                'name' => $game->name, 
-                'description' => $game->description, 
-                'release_date' => $game->release_date?->format('Y-m-d'), 
-                'thumbnail' => $game->thumbnail_url, 
-                'developer' => $game->developer?->name, 
+                'id' => $game->id,
+                'name' => $game->name,
+                'description' => $game->description,
+                'release_date' => $game->release_date?->format('Y-m-d'),
+                'thumbnail' => $game->thumbnail_url,
+                'developer' => $game->developer?->name,
                 'category_ids' => $game->categories()->pluck('id')->all(),
                 'platform_ids' => $game->platforms()->pluck('id')->all(),
-            ], 
-            'allCategories' => Category::orderBy('name')->get(['id', 'name', 'color']), 
+            ],
+            'allCategories' => Category::orderBy('name')->get(['id', 'name', 'color']),
             'allDevelopers' => Developer::orderBy('name')->pluck('name'),
             'allPlatforms' => Platform::orderBy('name')->get(['id', 'name']),
         ]);

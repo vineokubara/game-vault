@@ -222,37 +222,35 @@ export default function AdminGameEdit({
                                 ))}
                             </span>
                         </div>
-                        <div className="grid gap-1.5 text-sm font-medium">
-                            <span className="flex flex-wrap gap-2 font-normal">
+                        <label className="grid gap-1.5 text-sm font-medium">
+                            Platforms
+                            <select
+                                multiple
+                                value={form.data.platform_ids.map(String)}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'platform_ids',
+                                        Array.from(
+                                            event.currentTarget.selectedOptions,
+                                            (option) => Number(option.value),
+                                        ),
+                                    )
+                                }
+                                className="min-h-28 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm font-normal dark:border-neutral-700 dark:bg-neutral-950"
+                            >
                                 {allPlatforms.map((platform) => (
-                                    <button
+                                    <option
                                         key={platform.id}
-                                        type="button"
-                                        onClick={() =>
-                                            form.setData(
-                                                'platform_ids',
-                                                form.data.platform_ids.includes(
-                                                    platform.id,
-                                                )
-                                                    ? form.data.platform_ids.filter(
-                                                          (id) =>
-                                                              id !==
-                                                              platform.id,
-                                                      )
-                                                    : [
-                                                          ...form.data
-                                                              .platform_ids,
-                                                          platform.id,
-                                                      ],
-                                            )
-                                        }
-                                        className={`rounded-full px-3 py-1 text-xs ${form.data.platform_ids.includes(platform.id) ? 'font-bold' : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'}`}
+                                        value={platform.id}
                                     >
                                         {platform.name}
-                                    </button>
+                                    </option>
                                 ))}
+                            </select>
+                            <span className="text-xs font-normal text-neutral-500">
+                                Select one or more platforms.
                             </span>
-                        </div>
+                        </label>
                         <div className="flex items-center justify-end gap-3">
                             <button
                                 type="submit"

@@ -22,6 +22,12 @@ export type AdminCategoryListItem = GameCategory & {
     games_count: number;
 };
 
+export type AdminPlatformListItem = {
+    id: number;
+    name: string;
+    games_count: number;
+};
+
 export type AdminGamesIndexPageProps = {
     games: AdminGameListItem[];
     meta: {
@@ -47,4 +53,12 @@ export type AdminCategoriesIndexPageProps = {
 
 export type AdminCategoryEditPageProps = {
     category: GameCategory | null;
+};
+
+export type AdminPlatformsIndexPageProps = {
+    platforms: AdminPlatformListItem[];
+};
+
+export type AdminPlatformEditPageProps = {
+    platform: Pick<AdminPlatformListItem, 'id' | 'name'> | null;
 };

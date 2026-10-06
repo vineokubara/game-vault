@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\GameController as AdminGameController;
+use App\Http\Controllers\Admin\PlatformController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GameController;
@@ -41,6 +42,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware(['verified', 'check.admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::resource('games', AdminGameController::class)->except(['show']);
         Route::resource('categories', CategoryController::class)->except(['show']);
+        Route::resource('platforms', PlatformController::class)->except(['show']);
     });
 });
 

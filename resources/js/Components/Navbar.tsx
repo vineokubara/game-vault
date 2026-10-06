@@ -114,6 +114,19 @@ export function Navbar({ children, header }: Props) {
                                         >
                                             Categories
                                         </Link>
+                                        <Link
+                                            href="/admin/platforms"
+                                            aria-current={
+                                                currentPath.startsWith(
+                                                    '/admin/platforms',
+                                                )
+                                                    ? 'page'
+                                                    : undefined
+                                            }
+                                            className={`block px-4 py-2 text-sm ${currentPath.startsWith('/admin/platforms') ? 'bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:text-white dark:hover:bg-indigo-400' : 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'}`}
+                                        >
+                                            Platforms
+                                        </Link>
                                     </div>
                                 </div>
                             </div>
