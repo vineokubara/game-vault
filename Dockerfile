@@ -22,3 +22,10 @@ COPY --from=node:lts /usr/local/bin /usr/local/bin
 COPY --from=node:lts /usr/local/lib /usr/local/lib
 
 WORKDIR /var/www
+
+# Entrypoint script
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
