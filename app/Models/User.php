@@ -2,20 +2,35 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'username', 'email', 'password', 'avatar', 'is_admin'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /**
+     * @var array<int, string>
+     */
+    protected $appends = ['avatar_url'];
+
+    /**
+     * Get the browser URL for the stored avatar.
+     */
+    public function getAvatarUrlAttribute(): ?string
+    {
+        return $this->avatar ? Storage::disk('s3_public')->temporaryUrl($this->avatar, now()->addMinutes(5)) : null;
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -26,7 +41,27 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'is_admin' => 'boolean',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * @return BelongsToMany<Game>
+     */
+    public function games(): BelongsToMany
+    {
+        return $this->belongsToMany(Game::class, 'user_game')
+            ->withPivot(['favorited', 'finished'])
+            ->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<UserRating>
+     */
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(UserRating::class, 'user_id')
+            ->orderBy('created_at', 'desc');
     }
 }

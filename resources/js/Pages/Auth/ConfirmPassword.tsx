@@ -45,10 +45,8 @@ export default function ConfirmPassword() {
                     <InputError message={errors.password} className="mt-2" />
                 </div>
 
-                <div className="mt-4 flex items-center justify-end">
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Confirm
-                    </PrimaryButton>
+                <div className="mt-4 flex justify-center">
+                    <PrimaryButton disabled={processing}>Confirm</PrimaryButton>
                 </div>
             </form>
         </GuestLayout>

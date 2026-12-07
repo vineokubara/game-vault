@@ -1,0 +1,123 @@
+import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
+import { Navbar } from '@/Components/Navbar';
+import type { AdminGamesIndexPageProps } from '@/types/admin';
+
+export default function AdminGamesIndex({
+    games,
+    meta,
+    filters,
+}: AdminGamesIndexPageProps) {
+    const [search, setSearch] = useState(filters.search);
+    function submitSearch(value: string) {
+        setSearch(value);
+        router.get('/admin/games', value ? { search: value } : {}, {
+            preserveState: true,
+            replace: true,
+            only: ['games', 'meta', 'filters'],
+        });
+    }
+    return (
+        <>
+            <Head title="Admin - Games" />
+            <Navbar>
+                <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+                    <div className="mb-6 flex items-end justify-between gap-4">
+                        <div>
+                            <h1 className="mt-1 text-3xl font-bold tracking-tight">
+                                Game List
+                            </h1>
+                        </div>
+                        <Link
+                            href="/admin/games/create"
+                            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white"
+                        >
+                            Add Game
+                        </Link>
+                    </div>
+                    <input
+                        value={search}
+                        onChange={(event) => submitSearch(event.target.value)}
+                        placeholder="Search games..."
+                        className="mb-6 w-full rounded-lg border border-neutral-200 bg-white px-4 py-2.5 text-sm dark:border-neutral-700 dark:bg-neutral-900"
+                    />
+                    <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+                        {games.length > 0 ? (
+                            <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
+                                {games.map((game) => (
+                                    <div
+                                        key={game.id}
+                                        className="flex items-center gap-4 px-4 py-3"
+                                    >
+                                        <div className="h-12 w-9 shrink-0 overflow-hidden rounded-md bg-neutral-100 dark:bg-neutral-800">
+                                            {game.thumbnail && (
+                                                <img
+                                                    src={game.thumbnail}
+                                                    alt=""
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            )}
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate text-sm font-semibold">
+                                                {game.name}
+                                            </p>
+                                        </div>
+                                        <Link
+                                            href={`/admin/games/${game.id}/edit`}
+                                            className="rounded-md px-3 py-1.5 text-sm text-indigo-600 hover:bg-indigo-50"
+                                        >
+                                            Edit
+                                        </Link>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                router.delete(
+                                                    `/admin/games/${game.id}`,
+                                                )
+                                            }
+                                            className="rounded-md px-3 py-1.5 text-sm text-red-600 hover:bg-red-50"
+                                        >
+                                            Delete
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="py-20 text-center text-neutral-500">
+                                No games yet
+                            </div>
+                        )}
+                    </div>
+                    <p className="mt-4 text-sm text-neutral-500">
+                        Showing {meta.from}-{meta.to} of {meta.total} games
+                    </p>
+                    {meta.last_page > 1 && (
+                        <div className="mt-3 flex gap-2">
+                            {Array.from(
+                                { length: meta.last_page },
+                                (_, index) => index + 1,
+                            ).map((page) => (
+                                <button
+                                    key={page}
+                                    type="button"
+                                    onClick={() =>
+                                        router.get('/admin/games', {
+                                            page,
+                                            ...(filters.search
+                                                ? { search: filters.search }
+                                                : {}),
+                                        })
+                                    }
+                                    className={`rounded-md px-3 py-1.5 text-sm ${page === meta.current_page ? 'bg-indigo-600 text-white' : 'bg-neutral-100 dark:bg-neutral-800'}`}
+                                >
+                                    {page}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </main>
+            </Navbar>
+        </>
+    );
+}

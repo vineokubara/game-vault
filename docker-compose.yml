@@ -1,38 +1,56 @@
 services:
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: gamecatalog_app
-    restart: unless-stopped
-    working_dir: /var/www
-    volumes:
-      - .:/var/www
-    ports:
-      - "8000:8000"
-      - "5173:5173" # Vite
-    depends_on:
-      db:
-        condition: service_healthy
-    command: php artisan serve --host=0.0.0.0 --port=8000
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: gamevault_app
+        restart: unless-stopped
+        user: '1000:1000'
+        environment:
+            - npm_config_cache=/tmp/.npm
+        working_dir: /var/www
+        volumes:
+            - .:/var/www
+        ports:
+            - '8000:8000'
+            - '5173:5173' # Vite
+        depends_on:
+            db:
+                condition: service_healthy
+        command: npx concurrently --kill-others --names=laravel,vite "php artisan serve --host=0.0.0.0 --port=8000" "npm run dev -- --host 0.0.0.0"
 
-  db:
-    image: mysql:8.4
-    container_name: gamecatalog_db
-    restart: unless-stopped
-    environment:
-      MYSQL_DATABASE: "${DB_DATABASE:-laravel}"
-      MYSQL_ROOT_PASSWORD: secret
-      MYSQL_USER: "${DB_USERNAME:-laravel}"
-      MYSQL_PASSWORD: "${DB_PASSWORD:-secret}"
-    ports:
-      - "3306:3306"
-    volumes:
-      - db_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      timeout: 5s
-      retries: 10
+    db:
+        image: mysql:8.4
+        container_name: gamevault_db
+        restart: unless-stopped
+        environment:
+            MYSQL_DATABASE: '${DB_DATABASE:-laravel}'
+            MYSQL_ROOT_PASSWORD: secret
+            MYSQL_USER: '${DB_USERNAME:-laravel}'
+            MYSQL_PASSWORD: '${DB_PASSWORD:-secret}'
+        ports:
+            - '3306:3306'
+        volumes:
+            - db_data:/var/lib/mysql
+        healthcheck:
+            test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+            timeout: 5s
+            retries: 10
+
+    minio:
+        image: cgr.dev/chainguard/minio:latest
+        container_name: gamevault_storage
+        restart: unless-stopped
+        ports:
+            - '9000:9000' # S3 API Port
+            - '9001:9001' # Web Dashboard Port
+        environment:
+            MINIO_ROOT_USER: minio
+            MINIO_ROOT_PASSWORD: secret123
+        volumes:
+            - minio_data:/data
+        command: server /data --console-address ":9001"
 
 volumes:
-  db_data:
+    db_data:
+    minio_data:

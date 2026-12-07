@@ -51,11 +51,11 @@ export default function UpdatePasswordForm({
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900">
+                <h2 className="text-lg font-medium text-neutral-100">
                     Update Password
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-neutral-400">
                     Ensure your account is using a long, random password to stay
                     secure.
                 </p>
@@ -66,6 +66,7 @@ export default function UpdatePasswordForm({
                     <InputLabel
                         htmlFor="current_password"
                         value="Current Password"
+                        className="dark:text-neutral-300"
                     />
 
                     <TextInput
@@ -87,7 +88,11 @@ export default function UpdatePasswordForm({
                 </div>
 
                 <div>
-                    <InputLabel htmlFor="password" value="New Password" />
+                    <InputLabel
+                        htmlFor="password"
+                        value="New Password"
+                        className="dark:text-neutral-300"
+                    />
 
                     <TextInput
                         id="password"
@@ -106,6 +111,7 @@ export default function UpdatePasswordForm({
                     <InputLabel
                         htmlFor="password_confirmation"
                         value="Confirm Password"
+                        className="dark:text-neutral-300"
                     />
 
                     <TextInput
@@ -135,9 +141,7 @@ export default function UpdatePasswordForm({
                         leave="transition ease-in-out"
                         leaveTo="opacity-0"
                     >
-                        <p className="text-sm text-gray-600">
-                            Saved.
-                        </p>
+                        <p className="text-sm text-neutral-400">Saved.</p>
                     </Transition>
                 </div>
             </form>
